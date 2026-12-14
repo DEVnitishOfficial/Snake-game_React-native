@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PrimaryButton } from '@/components/primary-button';
 import { colors, radius, spacing } from '@/constants/theme';
-import { getBestScore } from '@/features/snake/best-score';
+import { getBestScore } from '@/features/snake/storage';
 
 // Route "/" (the first screen). Like Next.js app/page.tsx.
 export default function HomeScreen() {
@@ -29,7 +29,10 @@ export default function HomeScreen() {
           <View style={styles.gap} />
           <View style={[styles.segment, styles.food]} />
         </View>
-        <Text style={styles.title}>SNAKE</Text>
+        <View style={styles.titleBlock}>
+          <Text style={styles.title}>SNAKE</Text>
+          <Text style={[styles.title, styles.titleAccent]}>RUSH</Text>
+        </View>
         <Text style={styles.tagline}>Eat. Grow. Don&apos;t bite yourself.</Text>
       </View>
 
@@ -80,6 +83,13 @@ const styles = StyleSheet.create({
     fontSize: 56,
     fontWeight: '900',
     letterSpacing: 8,
+  },
+  titleBlock: {
+    alignItems: 'center',
+  },
+  titleAccent: {
+    color: colors.snake,
+    marginTop: -spacing.sm,
   },
   tagline: {
     color: colors.textMuted,
