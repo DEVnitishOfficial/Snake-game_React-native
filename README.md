@@ -1,2 +1,360 @@
-# Snake-game_React-native
-Building first mobile application traditional snake game.
+# 🐍 Snake Rush
+
+![Snake Rush](store/feature-graphic-1024x500.png)
+
+A classic snake game for Android, built with **React Native + Expo**.
+Swipe to steer, eat to grow, and survive as the snake (and the music) speeds up.
+
+This is also a learning project: it is built the way a production app would be, so its
+structure and release setup can be reused for bigger apps. Every major decision and the
+reason behind it is written down in [Design decisions](#-design-decisions-and-why).
+
+---
+
+## Contents
+
+- [Features](#-features)
+- [Tech stack](#-tech-stack)
+- [Run it locally](#-run-it-locally)
+- [Useful commands](#-useful-commands)
+- [Project structure](#-project-structure)
+- [How the app works](#-how-the-app-works)
+- [Tuning the game](#-tuning-the-game)
+- [Design decisions and why](#-design-decisions-and-why)
+- [Troubleshooting](#-troubleshooting)
+- [Building and releasing](#-building-and-releasing)
+- [Contributing](#-contributing)
+- [Roadmap](#-roadmap)
+- [License](#-license)
+
+---
+
+## ✨ Features
+
+- Swipe controls that work anywhere on the screen, even without lifting your finger
+- The snake gets faster with every food it eats
+- Original retro background music that also speeds up
+- Separate sounds for eating and crashing, plus a mute button that is remembered
+- Best score saved on the phone
+- Pause button, and an automatic pause when a call comes in or you switch apps
+- No ads, no account, no internet needed, no personal data collected
+
+---
+
+## 🧰 Tech stack
+
+| Tool | Version | What it does here |
+|---|---|---|
+| [Expo](https://expo.dev) | SDK 58 | Framework and tooling on top of React Native (like Next.js is for React) |
+| React Native | 0.88 | Renders real native Android/iOS views from React code |
+| React | 19.3 | UI components and state |
+| TypeScript | 6.0 (strict) | Type safety |
+| Expo Router | 58 | File-based navigation (like the Next.js App Router) |
+| react-native-gesture-handler | 3.3 | Swipe detection |
+| expo-audio | 58 | Music and sound effects |
+| expo-sqlite (`kv-store`) | 58 | Saves the best score and mute setting on the device |
+| expo-symbols | 58 | Native icons (Apple SF Symbols / Google Material Symbols) |
+| EAS Build | cloud | Builds the Android app in the cloud, no Android Studio needed |
+
+---
+
+## 🚀 Run it locally
+
+You do **not** need Android Studio or Xcode. The app runs on your real phone through the
+free **Expo Go** app.
+
+### Requirements
+
+| You need | Version | Why |
+|---|---|---|
+| **Node.js** | 22.13 or newer (tested with 22.23) | Minimum Node version for Expo SDK 58 |
+| **npm** | Comes with Node | The project uses `package-lock.json`, so use npm, not yarn or pnpm |
+| **Git** | Any recent version | To clone the repo |
+| **Expo Go** app on your phone | Must support **SDK 58** | Runs the app during development ([Android](https://play.google.com/store/apps/details?id=host.exp.exponent) / [iOS](https://apps.apple.com/app/expo-go/id982107779)) |
+| Phone and computer on the **same Wi-Fi** | | Expo Go downloads the app from your computer over the network |
+
+> **Heads-up about Expo Go versions:** Expo Go only runs the **latest** Expo SDK. If the
+> store version of Expo Go has moved past SDK 58, either install an older Expo Go from
+> [expo.dev/go](https://expo.dev/go), or upgrade this project to the new SDK.
+> See [Troubleshooting](#-troubleshooting).
+
+### Steps
+
+```bash
+# 1. Clone the repo
+git clone https://github.com/DEVnitishOfficial/Snake-game_React-native.git
+cd Snake-game_React-native
+
+# 2. Install dependencies (exact versions from package-lock.json)
+npm install
+
+# 3. Start the development server
+npx expo start
+```
+
+4. A **QR code** appears in the terminal.
+   - **Android:** open Expo Go and tap **Scan QR code**.
+   - **iPhone:** scan it with the Camera app.
+5. The app opens on your phone. Edit any file in `src/`, save, and the phone updates
+   instantly (Fast Refresh).
+
+> **Sound check:** sounds only play when the phone is **not** on silent or vibrate, and
+> media volume is up. This is on purpose. See [Design decisions](#audio).
+
+> **Web is not supported.** Pressing `w` in the terminal or opening the server URL in a
+> browser will not work. Use a phone.
+
+---
+
+## 🛠 Useful commands
+
+| Command | What it does |
+|---|---|
+| `npx expo start` | Start the dev server (scan the QR code with your phone) |
+| `npx expo start --clear` | Same, but clears the bundler cache first (fixes most "weird" issues) |
+| `npx expo start --tunnel` | Use when your phone can't reach your computer on the local network |
+| `npm run lint` | Lint the code with Expo's ESLint config |
+| `npx tsc --noEmit` | Type-check the whole project |
+| `npx expo-doctor` | Check dependency versions and config health |
+| `npx expo install <package>` | **Always** use this to add packages; it picks versions that match SDK 58 |
+| `npx expo install --fix` | Fix packages whose versions don't match the SDK |
+
+Run `npm run lint`, `npx tsc --noEmit` and `npx expo-doctor` before opening a pull request.
+
+---
+
+## 📁 Project structure
+
+```
+Snake-game_React-native/
+├── src/
+│   ├── app/                        # SCREENS ONLY. Each file is a route (Expo Router)
+│   │   ├── _layout.tsx             # Root layout: navigation stack, gesture root, status bar
+│   │   ├── index.tsx               # "/"     Home menu (title, Play, best score)
+│   │   └── game.tsx                # "/game" Game screen: wires all the pieces together
+│   │
+│   ├── features/snake/             # EVERYTHING ABOUT THE GAME
+│   │   ├── engine.ts               # Pure game rules: move, eat, grow, crash, speed (no React)
+│   │   ├── constants.ts            # Tuning knobs: grid size, speeds
+│   │   ├── use-snake-game.ts       # The "brain + heartbeat": holds state, runs the game loop
+│   │   ├── use-swipe.ts            # Finger movement → up/down/left/right
+│   │   ├── use-game-sounds.ts      # Eat/crash sound effects (react to EVENTS)
+│   │   ├── use-game-music.ts       # Background music (follows game STATE)
+│   │   ├── storage.ts              # Everything saved on the phone (best score, mute)
+│   │   └── components/
+│   │       ├── board.tsx           # Draws the board, snake and food
+│   │       └── game-overlay.tsx    # "Swipe to start", "Paused", "Game over" cards
+│   │
+│   ├── components/                 # Shared UI used by any screen
+│   │   ├── primary-button.tsx
+│   │   └── icon-button.tsx
+│   └── constants/theme.ts          # Colors, spacing, radius: the single source of styling
+│
+├── assets/                         # App icon, adaptive icons, splash, sounds (bundled in the app)
+├── store/                          # Play Store kit: listing text, form answers, store graphics
+├── docs/                           # Privacy policy, published with GitHub Pages
+├── app.json                        # App identity and native config (name, package, icons, permissions)
+├── eas.json                        # Cloud build profiles (preview APK, production AAB)
+└── AGENTS.md                       # Project rules for AI coding assistants
+```
+
+**There are no `android/` or `ios/` folders, on purpose.** Expo generates them at build time
+from `app.json` (this is called *Continuous Native Generation*). Never create or edit them
+by hand; change `app.json` or a config plugin instead.
+
+---
+
+## 🧠 How the app works
+
+The code is split into layers. Each layer has one job and only talks to the layer next to it.
+
+```
+ Finger swipe
+      │
+      ▼
+ use-swipe.ts ──► use-snake-game.ts ──► engine.ts
+ (input)          (brain + heartbeat)   (pure rules)
+                        │
+          ┌─────────────┼───────────────────┐
+          ▼             ▼                   ▼
+   components/     use-game-sounds     use-game-music      storage.ts
+   (draw state)    (on events)         (follows state)     (best score, mute)
+```
+
+| Layer | Job | Web equivalent |
+|---|---|---|
+| `engine.ts` | Pure functions: `state in → new state out`. No React, no sound, no UI | Service layer in Express |
+| `use-snake-game.ts` | Holds the state, runs a timer (the heartbeat), reports events (`ate`, `crashed`) | Controller / Redux store |
+| `components/` | Draw whatever state they are given. Make no decisions | React views |
+| `use-game-sounds.ts` / `use-game-music.ts` | Turn game events and state into audio | Side-effect handlers |
+| `storage.ts` | The only file that reads or writes the device storage | Data access layer |
+| `app/game.tsx` | Connects all of the above | Page that composes components |
+
+### One game tick (every 70–170 ms)
+
+1. Take the next queued turn (if any) and move the head one cell.
+2. Hit a wall or itself? → **game over**.
+3. Landed on food? → add the new head and **keep the tail** (the snake grows), score +1,
+   place new food on a random empty cell.
+4. Otherwise → add the new head and **drop the tail** (the snake moves).
+
+Like a train: adding a car at the front and removing one at the back makes it move.
+Skipping the removal makes it longer.
+
+### Game states
+
+```
+READY ("Swipe to start") ─► PLAYING ─► GAME OVER ─► Play again ↺
+                              ▲  │
+                              └─ PAUSED   (pause button, incoming call, app switch)
+```
+
+---
+
+## 🎛 Tuning the game
+
+All gameplay numbers live in [`src/features/snake/constants.ts`](src/features/snake/constants.ts):
+
+| Constant | Default | Effect |
+|---|---|---|
+| `GRID_SIZE` | `20` | Board is 20 × 20 cells |
+| `INITIAL_SNAKE_LENGTH` | `3` | Starting length |
+| `START_TICK_MS` | `170` | Time between moves at the start (lower = faster) |
+| `MIN_TICK_MS` | `70` | Top speed |
+| `SPEEDUP_PER_FOOD_MS` | `4` | How much faster each food makes the snake |
+
+Music volume (`0.35`) and its maximum tempo (`1.5×`) are at the top of
+[`use-game-music.ts`](src/features/snake/use-game-music.ts). Colors are in
+[`src/constants/theme.ts`](src/constants/theme.ts).
+
+---
+
+## 🧭 Design decisions and why
+
+### Platform and tooling
+
+| Decision | Why |
+|---|---|
+| **Expo** instead of plain React Native CLI | The React Native team recommends Expo for new apps. It gives cloud builds, managed native config and a fast dev loop without Android Studio. Expo apps compile to the same native code as any React Native app. |
+| **Upgraded to Expo SDK 58** right at the start | Expo Go only runs the latest SDK, and upgrading an empty project costs nothing, while upgrading a big one later is expensive. |
+| **Expo Router** for navigation | File-based routing, same mental model as the Next.js App Router. It's the default for Expo apps. |
+| **TypeScript, strict mode** | Catches mistakes before they reach a phone. |
+| **No `android/` and `ios/` folders** (Continuous Native Generation) | Native projects are generated from `app.json`, so config stays in one readable file and SDK upgrades don't need hand-merging native code. |
+| **Android + iOS only** (`"platforms"` in `app.json`) | `react-dom` is installed, which made Expo assume a web version existed. A browser request then failed with "Unable to resolve react-native-web". The app targets the Play Store, so web is excluded explicitly. |
+| **`react-dom` pinned to 19.3.0** | npm auto-installed a newer `react-dom` that required a newer React, which broke installs. Pinning it to match React fixed that. Don't remove it. |
+| **Always `npx expo install`** for packages | It picks versions known to work with the current SDK, avoiding native-module mismatches. |
+| **Expo modules preferred** over third-party ones | They are maintained with the SDK, work in Expo Go, and break less on upgrades. |
+
+### Code architecture
+
+| Decision | Why |
+|---|---|
+| **Feature folders** (`features/snake/`) | Everything about one feature lives together. A bigger app adds `features/auth`, `features/payments` and so on, with the same shape. |
+| **Screens stay thin** | Screens only arrange pieces. Logic lives in `features/`, like keeping business logic out of Express route handlers. |
+| **Pure game engine** | The rules can be tested without a phone and reused (for example for a future computer opponent). |
+| **Events vs state** | One-off things (ate, crashed) trigger sound **effects**. Lasting things (playing, paused) drive the **music**. The engine knows nothing about either. |
+| **Shared theme file** | One place to change colors and spacing for the whole app. |
+
+### Gameplay
+
+| Decision | Why |
+|---|---|
+| **Snake drawn with plain `View`s** | A 20 × 20 board has at most 400 cells, which plain views handle easily. Graphics libraries such as Skia are for much heavier scenes. |
+| **Timer kept in a hook, with a ref for the latest state** | The timer always reads fresh state (no stale closures) and is cleared when the game pauses or the screen closes, so it never leaks. |
+| **U-turns ignored, and up to 2 queued turns** | Reversing would make the snake bite its own neck instantly. Queuing lets quick "up then left" swipes both register, while still blocking a sneaky U-turn between two moves. |
+| **Food placed only on empty cells** | It can never appear under the snake, and the game ends cleanly if the board ever fills up. |
+| **Speed-up per food, with a cap** | The game gets harder steadily but never becomes impossible. |
+| **Auto-pause on app switch or call** | Unlike a browser tab, phone users get interrupted all the time. |
+| **Swipe anywhere, without lifting the finger** | Bigger target than the board alone, and continuous swipes feel natural. |
+
+### Audio
+
+| Decision | Why |
+|---|---|
+| **Original sounds and music made for this project** | No copyright risk. Apps get removed from stores over music copyright claims. |
+| **Music stored as WAV** | WAV loops without the small gap that MP3 adds, so the music repeats seamlessly. |
+| **Music at 35% volume, effects at full** | Like a movie soundtrack: background music sits under the important sound effects. |
+| **Music tempo rises with speed (pitch kept the same)** | Adds tension as the game speeds up, without a chipmunk effect. |
+| **Sound only when the phone isn't on silent or vibrate** | Respects the user's phone setting on both Android and iPhone. |
+| **Mixes with other apps' audio** | The game never stops the user's own music app. |
+| **Mute button, remembered** | People play on buses and in offices and expect a quick mute. |
+| **Microphone and background playback turned off** (`app.json` audio plugin options) | The audio library adds them by default. A game asking for the microphone raises red flags in Play Store review and with users. |
+| **Music player configured in a plain helper function** | React's lint rule forbids setting properties on a hook's result. The audio player is a native object that is meant to be configured that way, so the setup lives outside the hook. |
+
+### Storage, icons and privacy
+
+| Decision | Why |
+|---|---|
+| **`expo-sqlite/kv-store`** instead of AsyncStorage | Same simple API as AsyncStorage, but an Expo module, and it reads synchronously, so the best score is ready on the first render (no "0" flash). |
+| **All storage behind `storage.ts`** | Screens never touch storage directly, so the storage method can change later without touching the UI. |
+| **`expo-symbols` for icons** | Native-looking icons on each platform. `@expo/vector-icons` is being deprecated. |
+| **Unused Android permissions removed** (`blockedPermissions`) | Fewer permissions means fewer questions from Google and more trust from users. |
+| **No data collected** | Simpler privacy policy and Play Store Data safety form, and nothing to leak. |
+
+### Release
+
+| Decision | Why |
+|---|---|
+| **EAS Build** (cloud) | Builds and signs the Android app without a local Android setup. |
+| **Two build profiles** | `preview` makes an APK to install directly on a phone. `production` makes the AAB that Google Play requires. |
+| **Version codes managed by EAS** (`appVersionSource: remote`) | Every Play Store upload needs a higher version code. EAS increases it automatically, so it's never forgotten. |
+| **Package name `com.devnitish.snakerush`** | The permanent ID of the app on Google Play. It can never change after the first upload. |
+| **Privacy policy on GitHub Pages** | Google requires a public privacy policy URL for every app. GitHub Pages hosts it for free from `docs/`. |
+
+---
+
+## 🩺 Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Phone still shows the old version after a pull or restart | Press `r` in the Expo terminal, or shake the phone and tap **Reload**. |
+| `Unable to resolve "react-native-web"` | Something opened the app in a browser. Web isn't supported; use Expo Go on a phone. |
+| No sound | Take the phone off silent/vibrate, turn up **media** volume, and check the speaker icon in the game header. |
+| Expo Go says the project is **incompatible** | Your Expo Go is for a different SDK. Install the SDK 58 Expo Go from [expo.dev/go](https://expo.dev/go), or upgrade the project's SDK. |
+| Phone can't connect to the dev server | Put both devices on the same Wi-Fi, allow Node through the Windows firewall, or run `npx expo start --tunnel`. |
+| Expo starts on a port other than 8081 | Another program (for example Docker) is using 8081. That's fine; the QR code uses the new port. |
+| `npm install` fails with `ERESOLVE` | Don't add packages with plain `npm install <pkg>`; use `npx expo install <pkg>`. Then run `npx expo install --fix`. |
+| Strange bundler errors | `npx expo start --clear` |
+
+---
+
+## 📦 Building and releasing
+
+Builds run in the cloud with **EAS** and need a free [Expo account](https://expo.dev).
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest init                                           # once: links the project to your Expo account
+
+npx eas-cli@latest build --platform android --profile preview     # APK to install on your phone
+npx eas-cli@latest build --platform android --profile production  # AAB for Google Play
+```
+
+The full Play Store checklist (listing text, form answers, store graphics and release steps)
+is in [`store/README.md`](store/README.md).
+
+> The app icon and splash only appear in a real build. Expo Go shows its own.
+
+---
+
+## 🤝 Contributing
+
+1. Pull the latest `main` and create a branch: `git switch -c feature/<short-name>`.
+2. Make your change. Keep screens thin and put game logic in `src/features/snake/`.
+3. Run `npm run lint`, `npx tsc --noEmit` and `npx expo-doctor`.
+4. Open a pull request into `main`.
+
+---
+
+## 🗺 Roadmap
+
+- [ ] Publish on Google Play
+- [ ] Automated unit tests for the game engine
+- [ ] Play against the computer
+- [ ] Multiplayer
+
+---
+
+## 📄 License
+
+MIT. See [LICENSE](LICENSE).
