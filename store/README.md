@@ -9,9 +9,10 @@ Play Console's forms, and the release steps. These files are not part of the app
 |---|---|---|
 | `play-icon-512.png` | Store listing → App icon | 512 × 512 PNG |
 | `feature-graphic-1024x500.png` | Store listing → Feature graphic | 1024 × 500, no transparency |
-| Screenshots (take on your phone) | Store listing → Phone screenshots | At least 2 |
+| `screenshots/*.png` | Store listing → Phone screenshots | 2–8 images, long side ≤ 2× short side |
 
-Screenshot ideas: home screen, mid-game with a long snake, game-over card with "NEW BEST!".
+The screenshots were taken on a real phone (1080 × 2358) and cropped to 1080 × 2134. The
+status and navigation bars are removed, because Play Console rejects images taller than 2:1.
 
 The in-app icons and splash live in `../assets/` and are set in `../app.json`.
 
