@@ -38,7 +38,7 @@ FEATURES
 • Gets faster as you grow, and so does the music
 • Original retro soundtrack and sound effects
 • Best score saved on your phone
-• Pause any time; the game pauses itself if you get a call
+• Pause any time; the game also pauses itself when you leave the app
 • Mute button for quiet places
 • No ads, no account, no internet needed
 • No personal data collected

@@ -333,6 +333,9 @@ npx eas-cli@latest build --platform android --profile production  # AAB for Goog
 The full Play Store checklist (listing text, form answers, store graphics and release steps)
 is in [`store/README.md`](store/README.md).
 
+The release journey is in [`store/DEPLOYMENT.md`](store/DEPLOYMENT.md): what's done, the
+current step, what's left, and how to set up a new computer.
+
 > The app icon and splash only appear in a real build. Expo Go shows its own.
 
 ---
