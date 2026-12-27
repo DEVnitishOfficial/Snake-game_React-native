@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- The page the web app loads into. Expo fills in the %...% parts and the scripts. -->
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>%WEB_TITLE%</title>
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0b1220;
+      }
+      body {
+        overflow: hidden;
+        /* Swiping down must steer the snake, not refresh the page. */
+        overscroll-behavior: none;
+        /* No double-tap zoom, text selection or tap flash during play. */
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        /* The visible height on phones, where the address bar comes and goes. */
+        height: 100dvh;
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to play Snake Rush.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

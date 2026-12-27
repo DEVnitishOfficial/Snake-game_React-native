@@ -1,14 +1,15 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PrimaryButton } from '@/components/primary-button';
-import { colors, radius, spacing } from '@/constants/theme';
+import { colors, radius, SHORT_SCREEN, spacing } from '@/constants/theme';
 import { getBestScore } from '@/features/snake/storage';
 
 // Route "/" (the first screen). Like Next.js app/page.tsx.
 export default function HomeScreen() {
+  const isShort = useWindowDimensions().height < SHORT_SCREEN;
   const [best, setBest] = useState(getBestScore);
 
   // Re-read the best score every time this screen comes back into view
@@ -20,7 +21,7 @@ export default function HomeScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, isShort && styles.row]}>
       <View style={styles.hero}>
         <View style={styles.logo}>
           {[0, 1, 2, 3].map((i) => (
@@ -52,6 +53,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-evenly',
     padding: spacing.lg,
+  },
+  row: {
+    flexDirection: 'row',
   },
   hero: {
     alignItems: 'center',

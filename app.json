@@ -5,7 +5,8 @@
     "version": "1.0.0",
     "platforms": [
       "android",
-      "ios"
+      "ios",
+      "web"
     ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -34,6 +35,10 @@
       ]
     },
     "web": {
+      "bundler": "metro",
+      "output": "single",
+      "description": "A classic snake game. Swipe or use the arrow keys.",
+      "themeColor": "#0B1220",
       "favicon": "./assets/favicon.png"
     },
     "plugins": [

@@ -1,17 +1,18 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { IconButton } from '@/components/icon-button';
-import { colors, spacing } from '@/constants/theme';
+import { colors, SHORT_SCREEN, spacing } from '@/constants/theme';
 import { Board } from '@/features/snake/components/board';
 import { GameOverlay } from '@/features/snake/components/game-overlay';
 import { getSpeedProgress } from '@/features/snake/engine';
 import { getBestScore, getMuted, saveBestScore, saveMuted } from '@/features/snake/storage';
 import { useGameMusic } from '@/features/snake/use-game-music';
 import { useGameSounds } from '@/features/snake/use-game-sounds';
+import { useKeyboard } from '@/features/snake/use-keyboard';
 import { useSnakeGame } from '@/features/snake/use-snake-game';
 import { useSwipe } from '@/features/snake/use-swipe';
 
@@ -25,6 +26,7 @@ const ICONS = {
 // swipes -> game, game events -> sound effects + best score,
 // game state -> music.
 export default function GameScreen() {
+  const isShort = useWindowDimensions().height < SHORT_SCREEN;
   const [muted, setMuted] = useState(getMuted);
   const [best, setBest] = useState(getBestScore);
   const [isNewBest, setIsNewBest] = useState(false);
@@ -55,7 +57,28 @@ export default function GameScreen() {
     setIsNewBest(false);
     restart();
   };
+  useKeyboard({
+    status: game.status,
+    onTurn: turn,
+    onPause: pause,
+    onResume: resume,
+    onPlayAgain: playAgain,
+  });
+
   const goToMenu = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+  const overlay = (
+    <GameOverlay
+      status={game.status}
+      score={game.score}
+      best={best}
+      isNewBest={isNewBest}
+      isShort={isShort}
+      onResume={resume}
+      onPlayAgain={playAgain}
+      onMenu={goToMenu}
+    />
+  );
 
   return (
     <SafeAreaView style={styles.container}>
@@ -81,6 +104,8 @@ export default function GameScreen() {
             icon={ICONS.pause}
             label="Pause"
             onPress={pause}
+            // Pause on touch-down: Chrome can drop a tap made right after a swipe.
+            onPressIn={pause}
             hidden={game.status !== 'playing'}
           />
         </View>
@@ -90,16 +115,10 @@ export default function GameScreen() {
       <GestureDetector gesture={swipe}>
         <View style={styles.playArea}>
           <Board snake={game.snake} food={game.food}>
-            <GameOverlay
-              status={game.status}
-              score={game.score}
-              best={best}
-              isNewBest={isNewBest}
-              onResume={resume}
-              onPlayAgain={playAgain}
-              onMenu={goToMenu}
-            />
+            {!isShort && overlay}
           </Board>
+          {/* Short screens: spread the card over the whole play area instead. */}
+          {isShort && overlay}
         </View>
       </GestureDetector>
 

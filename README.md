@@ -2,8 +2,8 @@
 
 ![Snake Rush](store/feature-graphic-1024x500.png)
 
-A classic snake game for Android, built with **React Native + Expo**.
-Swipe to steer, eat to grow, and survive as the snake (and the music) speeds up.
+A classic snake game for Android and the web, built with **React Native + Expo**.
+Swipe (or use the arrow keys) to steer, eat to grow, and survive as the snake (and the music) speeds up.
 
 This is also a learning project: it is built the way a production app would be, so its
 structure and release setup can be reused for bigger apps. Every major decision and the
@@ -23,6 +23,7 @@ reason behind it is written down in [Design decisions](#-design-decisions-and-wh
 - [Design decisions and why](#-design-decisions-and-why)
 - [Troubleshooting](#-troubleshooting)
 - [Building and releasing](#-building-and-releasing)
+- [Web version](#-web-version)
 - [Contributing](#-contributing)
 - [Roadmap](#-roadmap)
 - [License](#-license)
@@ -32,10 +33,11 @@ reason behind it is written down in [Design decisions](#-design-decisions-and-wh
 ## ✨ Features
 
 - Swipe controls that work anywhere on the screen, even without lifting your finger
+- Plays in the browser too: phones, tablets, touch laptops and desktops, with keyboard controls
 - The snake gets faster with every food it eats
 - Original retro background music that also speeds up
 - Separate sounds for eating and crashing, plus a mute button that is remembered
-- Best score saved on the phone
+- Best score saved on the device
 - Pause button, and an automatic pause when a call comes in or you switch apps
 - No ads, no account, no internet needed, no personal data collected
 
@@ -53,6 +55,7 @@ reason behind it is written down in [Design decisions](#-design-decisions-and-wh
 | react-native-gesture-handler | 3.3 | Swipe detection |
 | expo-audio | 58 | Music and sound effects |
 | expo-sqlite (`kv-store`) | 58 | Saves the best score and mute setting on the device |
+| react-native-web | 0.21 | Renders the same components as HTML in the browser |
 | expo-symbols | 58 | Native icons (Apple SF Symbols / Google Material Symbols) |
 | EAS Build | cloud | Builds the Android app in the cloud, no Android Studio needed |
 
@@ -101,8 +104,7 @@ npx expo start
 > **Sound check:** sounds only play when the phone is **not** on silent or vibrate, and
 > media volume is up. This is on purpose. See [Design decisions](#audio).
 
-> **Web is not supported.** Pressing `w` in the terminal or opening the server URL in a
-> browser will not work. Use a phone.
+> **In a browser:** run `npm run web`, or press `w` in the terminal. No phone needed.
 
 ---
 
@@ -113,6 +115,8 @@ npx expo start
 | `npx expo start` | Start the dev server (scan the QR code with your phone) |
 | `npx expo start --clear` | Same, but clears the bundler cache first (fixes most "weird" issues) |
 | `npx expo start --tunnel` | Use when your phone can't reach your computer on the local network |
+| `npm run web` | Start the dev server and open the game in a browser |
+| `npm run build:web` | Build the website into `dist/` |
 | `npm run lint` | Lint the code with Expo's ESLint config |
 | `npx tsc --noEmit` | Type-check the whole project |
 | `npx expo-doctor` | Check dependency versions and config health |
@@ -138,9 +142,14 @@ Snake-game_React-native/
 │   │   ├── constants.ts            # Tuning knobs: grid size, speeds
 │   │   ├── use-snake-game.ts       # The "brain + heartbeat": holds state, runs the game loop
 │   │   ├── use-swipe.ts            # Finger movement → up/down/left/right
+│   │   ├── use-keyboard.web.ts    # Arrow keys, WASD, Space, Enter (web only)
 │   │   ├── use-game-sounds.ts      # Eat/crash sound effects (react to EVENTS)
 │   │   ├── use-game-music.ts       # Background music (follows game STATE)
-│   │   ├── storage.ts              # Everything saved on the phone (best score, mute)
+│   │   ├── use-audio-unlock.web.ts # Gets past the browser's sound blocking (web only)
+│   │   ├── music-source.ts / .web.ts # The music file; on web, copies joined for a gapless loop
+│   │   ├── audio-mode.ts / .web.ts # Stay quiet when the phone is on silent
+│   │   ├── kv-store.ts / .web.ts   # Where data is kept: SQLite on phones, localStorage on web
+│   │   ├── storage.ts              # Everything saved on the device (best score, mute)
 │   │   └── components/
 │   │       ├── board.tsx           # Draws the board, snake and food
 │   │       └── game-overlay.tsx    # "Swipe to start", "Paused", "Game over" cards
@@ -152,6 +161,8 @@ Snake-game_React-native/
 │
 ├── assets/                         # App icon, adaptive icons, splash, sounds (bundled in the app)
 ├── store/                          # Play Store kit: listing text, form answers, store graphics
+├── public/index.html               # The HTML page the web version loads into
+├── netlify.toml                    # Web hosting config
 ├── docs/                           # Privacy policy, published with GitHub Pages
 ├── app.json                        # App identity and native config (name, package, icons, permissions)
 ├── eas.json                        # Cloud build profiles (preview APK, production AAB)
@@ -240,7 +251,9 @@ Music volume (`0.35`) and its maximum tempo (`1.5×`) are at the top of
 | **Expo Router** for navigation | File-based routing, same mental model as the Next.js App Router. It's the default for Expo apps. |
 | **TypeScript, strict mode** | Catches mistakes before they reach a phone. |
 | **No `android/` and `ios/` folders** (Continuous Native Generation) | Native projects are generated from `app.json`, so config stays in one readable file and SDK upgrades don't need hand-merging native code. |
-| **Android + iOS only** (`"platforms"` in `app.json`) | `react-dom` is installed, which made Expo assume a web version existed. A browser request then failed with "Unable to resolve react-native-web". The app targets the Play Store, so web is excluded explicitly. |
+| **Web from the same code** (`react-native-web`) | One codebase for the Play Store and the browser. Web was off at first and was added after the first Android release. |
+| **`.web.ts` files** for browser differences | Metro picks `x.web.ts` for the website and `x.ts` for phones, so web code never ends up in the Android app. |
+| **Web built as a single page** (`"output": "single"`) | A game needs no server and no search-engine pages, so plain static files are enough and hosting is free. |
 | **`react-dom` pinned to 19.3.0** | npm auto-installed a newer `react-dom` that required a newer React, which broke installs. Pinning it to match React fixed that. Don't remove it. |
 | **Always `npx expo install`** for packages | It picks versions known to work with the current SDK, avoiding native-module mismatches. |
 | **Expo modules preferred** over third-party ones | They are maintained with the SDK, work in Expo Go, and break less on upgrades. |
@@ -273,6 +286,7 @@ Music volume (`0.35`) and its maximum tempo (`1.5×`) are at the top of
 |---|---|
 | **Original sounds and music made for this project** | No copyright risk. Apps get removed from stores over music copyright claims. |
 | **Music stored as WAV** | WAV loops without the small gap that MP3 adds, so the music repeats seamlessly. |
+| **On web, 30 copies of the song joined in memory** | Browsers jump back to the start on every loop, which can be heard as a pause. One 7-minute track has no jump, and still downloads only one copy. |
 | **Music at 35% volume, effects at full** | Like a movie soundtrack: background music sits under the important sound effects. |
 | **Music tempo rises with speed (pitch kept the same)** | Adds tension as the game speeds up, without a chipmunk effect. |
 | **Sound only when the phone isn't on silent or vibrate** | Respects the user's phone setting on both Android and iPhone. |
@@ -308,7 +322,7 @@ Music volume (`0.35`) and its maximum tempo (`1.5×`) are at the top of
 | Problem | Fix |
 |---|---|
 | Phone still shows the old version after a pull or restart | Press `r` in the Expo terminal, or shake the phone and tap **Reload**. |
-| `Unable to resolve "react-native-web"` | Something opened the app in a browser. Web isn't supported; use Expo Go on a phone. |
+| `Unable to resolve "react-native-web"` | Run `npm install`; the web packages are missing. |
 | No sound | Take the phone off silent/vibrate, turn up **media** volume, and check the speaker icon in the game header. |
 | Expo Go says the project is **incompatible** | Your Expo Go is for a different SDK. Install the SDK 58 Expo Go from [expo.dev/go](https://expo.dev/go), or upgrade the project's SDK. |
 | Phone can't connect to the dev server | Put both devices on the same Wi-Fi, allow Node through the Windows firewall, or run `npx expo start --tunnel`. |
@@ -337,6 +351,23 @@ The release journey is in [`store/DEPLOYMENT.md`](store/DEPLOYMENT.md): what's d
 current step, what's left, and how to set up a new computer.
 
 > The app icon and splash only appear in a real build. Expo Go shows its own.
+
+---
+
+## 🌐 Web version
+
+| Device | Controls |
+|---|---|
+| Phone, tablet, touch laptop | Swipe anywhere around the board |
+| Computer | Arrow keys or WASD, or drag with the mouse |
+| Any keyboard | **Space** or **P** pauses and resumes, **Enter** plays again |
+
+**Host it on Netlify:** choose **Add new site → Import an existing project**, pick this repo
+and deploy. [`netlify.toml`](netlify.toml) already holds the build settings. After that,
+every merge to `main` updates the website.
+
+- The website and the Play Store app are released separately. Updating one never changes the other.
+- Best scores stay in each browser or phone. They don't sync.
 
 ---
 

@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { PrimaryButton } from '@/components/primary-button';
 import { colors, radius, spacing } from '@/constants/theme';
@@ -10,19 +10,32 @@ type Props = {
   score: number;
   best: number;
   isNewBest: boolean;
+  /** Not much height (a phone held sideways): lay the card out in a row. */
+  isShort: boolean;
   onResume: () => void;
   onPlayAgain: () => void;
   onMenu: () => void;
 };
 
+const START_HINT = Platform.OS === 'web' ? 'Swipe or press an arrow key' : 'Swipe to start';
+
 /** The message shown over the board for each game state. */
-export function GameOverlay({ status, score, best, isNewBest, onResume, onPlayAgain, onMenu }: Props) {
+export function GameOverlay({
+  status,
+  score,
+  best,
+  isNewBest,
+  isShort,
+  onResume,
+  onPlayAgain,
+  onMenu,
+}: Props) {
   if (status === 'playing') return null;
 
   if (status === 'ready') {
     return (
       <View style={[styles.overlay, styles.light]} pointerEvents="none">
-        <Text style={styles.title}>Swipe to start</Text>
+        <Text style={styles.title}>{START_HINT}</Text>
         <Text style={styles.muted}>Eat the red dots. Avoid walls and yourself.</Text>
       </View>
     );
@@ -38,19 +51,23 @@ export function GameOverlay({ status, score, best, isNewBest, onResume, onPlayAg
   }
 
   return (
-    <View style={styles.overlay}>
-      <Text style={styles.title}>Game over</Text>
-      {isNewBest && <Text style={styles.badge}>NEW BEST!</Text>}
+    <View style={[styles.overlay, isShort && styles.row]}>
+      <View style={styles.group}>
+        <Text style={styles.title}>Game over</Text>
+        {isNewBest && <Text style={styles.badge}>NEW BEST!</Text>}
 
-      <View style={styles.stats}>
-        <Stat label="SCORE" value={score} />
-        <Stat label="BEST" value={best} />
+        <View style={styles.stats}>
+          <Stat label="SCORE" value={score} />
+          <Stat label="BEST" value={best} />
+        </View>
       </View>
 
-      <PrimaryButton label="PLAY AGAIN" onPress={onPlayAgain} />
-      <Pressable accessibilityRole="button" hitSlop={12} onPress={onMenu}>
-        <Text style={styles.link}>Menu</Text>
-      </Pressable>
+      <View style={styles.group}>
+        <PrimaryButton label="PLAY AGAIN" onPress={onPlayAgain} />
+        <Pressable accessibilityRole="button" hitSlop={12} onPress={onMenu}>
+          <Text style={styles.link}>Menu</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -76,10 +93,19 @@ const styles = StyleSheet.create({
   light: {
     backgroundColor: 'rgba(11, 18, 32, 0.45)',
   },
+  row: {
+    flexDirection: 'row',
+    gap: spacing.xl,
+  },
+  group: {
+    alignItems: 'center',
+    gap: spacing.md,
+  },
   title: {
     color: colors.text,
     fontSize: 32,
     fontWeight: '900',
+    textAlign: 'center',
   },
   badge: {
     color: colors.background,

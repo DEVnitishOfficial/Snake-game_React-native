@@ -1,0 +1,14 @@
+# Netlify reads this file, so nothing needs to be typed into its dashboard.
+[build]
+  command = "npm run build:web"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Single-page app: every URL (such as /game) loads index.html, and Expo Router
+# then shows the right screen.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
