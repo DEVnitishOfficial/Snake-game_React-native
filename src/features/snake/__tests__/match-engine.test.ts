@@ -103,7 +103,7 @@ describe('moving', () => {
 
 describe('eating', () => {
   it('scores and grows only the snake that ate, and moves the food', () => {
-    const { state, events } = advanceMatch(playing({ food: { x: 4, y: 5 } }), 100, first);
+    const { state, events } = advanceMatch(playing({ food: { x: 4, y: 5 } }), 100, { random: first });
     expect(events).toEqual([{ player: 'user', type: 'ate' }]);
     expect(state.players.user).toMatchObject({ score: 1 });
     expect(state.players.user.snake).toHaveLength(4);
@@ -132,7 +132,7 @@ describe('eating', () => {
         food: { x: 4, y: 5 },
       }),
       100,
-      first,
+      { random: first },
     );
     // The computer now covers x 1-10 of the top row, so x 0 is the first free cell.
     expect(state.food).toEqual({ x: 0, y: 0 });
@@ -232,7 +232,7 @@ it('plays a full 60-minute match with the board always valid', () => {
     for (const id of ['user', 'computer'] as const) {
       match = queueMatchTurn(match, id, clockwise(match.players[id].snake[0]));
     }
-    match = advanceMatch(match, 100, random).state;
+    match = advanceMatch(match, 100, { random }).state;
   }
 
   expect(match.result?.reason).toBe('time');

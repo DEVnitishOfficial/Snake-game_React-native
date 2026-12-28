@@ -34,3 +34,25 @@ export const MATCH_DURATIONS_MS = [
 
 /** Snakes stop growing here, so two of them fit the board in a long match. */
 export const MAX_MATCH_SNAKE_LENGTH = 40;
+
+/**
+ * How strong the computer player is. Tuned by simulating matches: alone on the
+ * board it eats about 12 (easy), 23 (medium) or 40 (hard) foods a minute.
+ * Easy sometimes traps itself in a long match, medium rarely, hard almost never.
+ */
+export const DIFFICULTIES = {
+  easy: { tickMs: 210, wanderChance: 0.3, carelessChance: 0.02 },
+  medium: { tickMs: 150, wanderChance: 0.12, carelessChance: 0.01 },
+  hard: { tickMs: 100, wanderChance: 0.02, carelessChance: 0 },
+} as const satisfies Record<string, DifficultySettings>;
+
+export type Difficulty = keyof typeof DIFFICULTIES;
+
+type DifficultySettings = {
+  /** Milliseconds between its moves. Lower = faster. */
+  tickMs: number;
+  /** How often it wanders instead of heading for the food (0 = never, 1 = always). */
+  wanderChance: number;
+  /** How often it forgets to check for a way out, and so may trap itself (0 to 1). */
+  carelessChance: number;
+};
