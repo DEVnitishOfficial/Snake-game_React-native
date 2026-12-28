@@ -54,6 +54,15 @@ export type MatchOptions = {
 
 type Random = () => number;
 
+/** Decides where a snake goes next. Asked once, right before each of its moves. */
+export type Steer = (mover: MovingSnake, food: Point) => Direction;
+
+type AdvanceOptions = {
+  /** Who drives the computer's snake. Without it, the snake goes straight on. */
+  steerComputer?: Steer;
+  random?: Random;
+};
+
 /** A fresh match: the snakes start in opposite corners, heading inwards. */
 export function createMatch(
   { durationMs, tickMs = {} }: MatchOptions,
@@ -100,7 +109,7 @@ export function queueMatchTurn(state: MatchState, id: PlayerId, turn: Direction)
 export function advanceMatch(
   state: MatchState,
   elapsedMs: number,
-  random: Random = Math.random,
+  options: AdvanceOptions = {},
 ): { state: MatchState; events: MatchEvent[] } {
   const events: MatchEvent[] = [];
   let left = elapsedMs;
@@ -110,7 +119,7 @@ export function advanceMatch(
     const step = Math.min(left, state.remainingMs, user.nextMoveInMs, computer.nextMoveInMs);
     left -= step;
 
-    state = moveDueSnakes(passTime(state, step), events, random);
+    state = moveDueSnakes(passTime(state, step), events, options);
     if (state.status === 'playing' && state.remainingMs <= 0) state = finishOnTime(state);
   }
 
@@ -131,14 +140,21 @@ function passTime(state: MatchState, ms: number): MatchState {
  * Snakes due at the same instant move together, so neither gets an edge: both
  * can eat the same food, and if both go out it is a draw.
  */
-function moveDueSnakes(state: MatchState, events: MatchEvent[], random: Random): MatchState {
+function moveDueSnakes(
+  state: MatchState,
+  events: MatchEvent[],
+  { steerComputer, random }: AdvanceOptions,
+): MatchState {
   const players = { ...state.players };
   const out: { id: PlayerId; reason: 'hitWall' | 'bitSelf' }[] = [];
   let foodEaten = false;
 
   for (const id of PLAYER_IDS) {
-    const player = players[id];
+    let player = players[id];
     if (player.nextMoveInMs > 0) continue;
+    if (id === 'computer' && steerComputer) {
+      player = addTurn({ ...player, queuedTurns: [] }, steerComputer(player, state.food));
+    }
 
     const { outcome, ...moved } = moveSnake(player, state.food, MAX_MATCH_SNAKE_LENGTH);
     const ate = outcome === 'ate';

@@ -141,7 +141,8 @@ Snake-game_React-native/
 │   ├── features/snake/             # EVERYTHING ABOUT THE GAME
 │   │   ├── engine.ts               # Pure game rules: move, eat, grow, crash, speed (no React)
 │   │   ├── match-engine.ts         # Player vs computer rules: two snakes, a clock, a winner (no screen yet)
-│   │   ├── __tests__/              # Tests for both sets of rules
+│   │   ├── computer-player.ts      # The computer's brain: picks its next direction
+│   │   ├── __tests__/              # Tests for the rules and the computer player
 │   │   ├── constants.ts            # Tuning knobs: grid size, speeds
 │   │   ├── use-snake-game.ts       # The "brain + heartbeat": holds state, runs the game loop
 │   │   ├── use-swipe.ts            # Finger movement → up/down/left/right
@@ -277,6 +278,7 @@ Music volume (`0.35`) and its maximum tempo (`1.5×`) are at the top of
 |---|---|
 | **Snake drawn with plain `View`s** | A 20 × 20 board has at most 400 cells, which plain views handle easily. Graphics libraries such as Skia are for much heavier scenes. |
 | **Matches advance by elapsed time, not a shared tick** | Each snake has its own speed. The rules work out every move in the time that passed, so a slow phone and a fast one get the same match. |
+| **The computer finds food with a breadth-first search** | It always finds a shortest route, is easy to test, runs on the device and needs no internet. Harder levels move faster, wander less, and forget less often to check for a way out. |
 | **Snakes stop growing at 40 cells in a match** | Two snakes growing for up to 60 minutes would fill the board. The score keeps counting. |
 | **Timer kept in a hook, with a ref for the latest state** | The timer always reads fresh state (no stale closures) and is cleared when the game pauses or the screen closes, so it never leaks. |
 | **U-turns ignored, and up to 2 queued turns** | Reversing would make the snake bite its own neck instantly. Queuing lets quick "up then left" swipes both register, while still blocking a sneaky U-turn between two moves. |
@@ -389,7 +391,7 @@ every merge to `main` updates the website.
 
 - [ ] Publish on Google Play
 - [x] Automated unit tests for the game engine
-- [ ] Play against the computer (rules done; computer player and screens next)
+- [ ] Play against the computer (rules and computer player done; screens next)
 - [ ] Multiplayer
 
 ---

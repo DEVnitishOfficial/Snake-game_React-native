@@ -37,6 +37,8 @@ export type TickEvent = 'moved' | 'ate' | 'crashed';
 
 type Random = () => number;
 
+export const DIRECTIONS = ['up', 'down', 'left', 'right'] as const satisfies readonly Direction[];
+
 const STEP: Record<Direction, Point> = {
   up: { x: 0, y: -1 },
   down: { x: 0, y: 1 },
@@ -44,7 +46,7 @@ const STEP: Record<Direction, Point> = {
   right: { x: 1, y: 0 },
 };
 
-const OPPOSITE: Record<Direction, Direction> = {
+export const OPPOSITE: Record<Direction, Direction> = {
   up: 'down',
   down: 'up',
   left: 'right',
@@ -54,9 +56,14 @@ const OPPOSITE: Record<Direction, Direction> = {
 /** Two queued turns lets quick "up then left" swipes both register. */
 const MAX_QUEUED_TURNS = 2;
 
-const samePoint = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
+export const stepFrom = (p: Point, direction: Direction): Point => ({
+  x: p.x + STEP[direction].x,
+  y: p.y + STEP[direction].y,
+});
 
-const isOutside = (p: Point) => p.x < 0 || p.y < 0 || p.x >= GRID_SIZE || p.y >= GRID_SIZE;
+export const samePoint = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
+
+export const isOutside = (p: Point) => p.x < 0 || p.y < 0 || p.x >= GRID_SIZE || p.y >= GRID_SIZE;
 
 /** A fresh game: short snake in the middle-left, facing right. */
 export function createGame(random: Random = Math.random): GameState {
@@ -116,7 +123,7 @@ export function moveSnake(
 ): MovingSnake & { outcome: MoveOutcome } {
   const [direction = mover.direction, ...queuedTurns] = mover.queuedTurns;
   const { snake } = mover;
-  const newHead = { x: snake[0].x + STEP[direction].x, y: snake[0].y + STEP[direction].y };
+  const newHead = stepFrom(snake[0], direction);
 
   const ate = samePoint(newHead, food);
   // The tail moves out of the way, unless the snake is growing.
