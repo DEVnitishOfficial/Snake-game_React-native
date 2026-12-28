@@ -20,6 +20,9 @@ export const spacing = {
   xl: 40,
 } as const;
 
+/** Below this height (a phone held sideways), screens lay out in a row instead. */
+export const SHORT_SCREEN = 480;
+
 export const radius = {
   sm: 6,
   md: 14,

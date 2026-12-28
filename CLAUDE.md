@@ -50,8 +50,9 @@ This project was started with Claude Code on another laptop. Read this file firs
 
 - **Sound respects the phone's silent mode:** `playsInSilentMode: false`. On silent or
   vibrate, no sound plays.
-- **Android and iOS only:** `"platforms": ["android", "ios"]`. Web is disabled; don't add
-  `react-native-web`.
+- **Android, iOS and web from one codebase** (web added in December 2026; it was disabled
+  before). Browser-only code goes in `.web.ts` files so the phone app stays unchanged.
+  The website must work with touch (phones, tablets, touch laptops), mouse and keyboard.
 - **Keep `react-dom`** (pinned by Expo). Removing it caused npm `ERESOLVE` errors when the
   lint tooling was installed.
 - **No ads, no analytics, no data collection, no internet use.** The Play Data safety form

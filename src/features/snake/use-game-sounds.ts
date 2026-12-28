@@ -1,5 +1,8 @@
-import { type AudioPlayer, setAudioModeAsync, useAudioPlayer } from 'expo-audio';
+import { type AudioPlayer, useAudioPlayer } from 'expo-audio';
 import { useCallback, useEffect } from 'react';
+
+import { respectSilentMode } from './audio-mode';
+import { useAudioUnlock } from './use-audio-unlock';
 
 const EAT_SOUND = require('../../../assets/sounds/eat.wav');
 const CRASH_SOUND = require('../../../assets/sounds/crash.wav');
@@ -13,13 +16,10 @@ export function useGameSounds({ muted }: { muted: boolean }) {
   const eatPlayer = useAudioPlayer(EAT_SOUND);
   const crashPlayer = useAudioPlayer(CRASH_SOUND);
 
-  useEffect(() => {
-    // App-wide audio rules: only make sound when the phone is not on
-    // silent/vibrate, and never stop the user's own music app.
-    setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'mixWithOthers' }).catch(
-      () => {},
-    );
-  }, []);
+  useAudioUnlock(eatPlayer, false);
+  useAudioUnlock(crashPlayer, false);
+
+  useEffect(respectSilentMode, []);
 
   const playEat = useCallback(() => {
     if (!muted) playFromStart(eatPlayer);

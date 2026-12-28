@@ -2,9 +2,9 @@ import { type AudioPlayer, useAudioPlayer } from 'expo-audio';
 import { useEffect } from 'react';
 
 import type { GameStatus } from './engine';
+import { useMusicSource } from './music-source';
+import { useAudioUnlock } from './use-audio-unlock';
 import { rewind } from './use-game-sounds';
-
-const MUSIC = require('../../../assets/sounds/music.wav');
 
 /** Music sits quietly under the effects, like a movie soundtrack. */
 const MUSIC_VOLUME = 0.35;
@@ -25,21 +25,25 @@ type Options = {
  * new game = starts again from the top. Speeds up with the snake.
  */
 export function useGameMusic({ status, speedProgress, muted }: Options) {
-  const music = useAudioPlayer(MUSIC);
+  const music = useAudioPlayer(useMusicSource());
+
+  const shouldPlay = status === 'playing' && !muted;
 
   useEffect(() => configureMusic(music), [music]);
+  useAudioUnlock(music, shouldPlay);
 
   useEffect(() => {
-    if (status === 'playing' && !muted) {
+    if (shouldPlay) {
       music.play();
       return;
     }
     music.pause();
     if (status === 'ready') rewind(music);
-  }, [status, muted, music]);
+  }, [status, shouldPlay, music]);
 
   useEffect(() => {
-    music.setPlaybackRate(1 + speedProgress * (MAX_MUSIC_RATE - 1));
+    // 'high' keeps the pitch steady in browsers, which otherwise raise it.
+    music.setPlaybackRate(1 + speedProgress * (MAX_MUSIC_RATE - 1), 'high');
   }, [speedProgress, music]);
 }
 
