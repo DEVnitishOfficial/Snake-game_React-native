@@ -117,13 +117,14 @@ npx expo start
 | `npx expo start --tunnel` | Use when your phone can't reach your computer on the local network |
 | `npm run web` | Start the dev server and open the game in a browser |
 | `npm run build:web` | Build the website into `dist/` |
+| `npm test` | Run the game-rule tests |
 | `npm run lint` | Lint the code with Expo's ESLint config |
 | `npx tsc --noEmit` | Type-check the whole project |
 | `npx expo-doctor` | Check dependency versions and config health |
 | `npx expo install <package>` | **Always** use this to add packages; it picks versions that match SDK 58 |
 | `npx expo install --fix` | Fix packages whose versions don't match the SDK |
 
-Run `npm run lint`, `npx tsc --noEmit` and `npx expo-doctor` before opening a pull request.
+Run `npm test`, `npm run lint`, `npx tsc --noEmit` and `npx expo-doctor` before opening a pull request.
 
 ---
 
@@ -139,6 +140,8 @@ Snake-game_React-native/
 │   │
 │   ├── features/snake/             # EVERYTHING ABOUT THE GAME
 │   │   ├── engine.ts               # Pure game rules: move, eat, grow, crash, speed (no React)
+│   │   ├── match-engine.ts         # Player vs computer rules: two snakes, a clock, a winner (no screen yet)
+│   │   ├── __tests__/              # Tests for both sets of rules
 │   │   ├── constants.ts            # Tuning knobs: grid size, speeds
 │   │   ├── use-snake-game.ts       # The "brain + heartbeat": holds state, runs the game loop
 │   │   ├── use-swipe.ts            # Finger movement → up/down/left/right
@@ -273,6 +276,8 @@ Music volume (`0.35`) and its maximum tempo (`1.5×`) are at the top of
 | Decision | Why |
 |---|---|
 | **Snake drawn with plain `View`s** | A 20 × 20 board has at most 400 cells, which plain views handle easily. Graphics libraries such as Skia are for much heavier scenes. |
+| **Matches advance by elapsed time, not a shared tick** | Each snake has its own speed. The rules work out every move in the time that passed, so a slow phone and a fast one get the same match. |
+| **Snakes stop growing at 40 cells in a match** | Two snakes growing for up to 60 minutes would fill the board. The score keeps counting. |
 | **Timer kept in a hook, with a ref for the latest state** | The timer always reads fresh state (no stale closures) and is cleared when the game pauses or the screen closes, so it never leaks. |
 | **U-turns ignored, and up to 2 queued turns** | Reversing would make the snake bite its own neck instantly. Queuing lets quick "up then left" swipes both register, while still blocking a sneaky U-turn between two moves. |
 | **Food placed only on empty cells** | It can never appear under the snake, and the game ends cleanly if the board ever fills up. |
@@ -375,7 +380,7 @@ every merge to `main` updates the website.
 
 1. Pull the latest `main` and create a branch: `git switch -c feature/<short-name>`.
 2. Make your change. Keep screens thin and put game logic in `src/features/snake/`.
-3. Run `npm run lint`, `npx tsc --noEmit` and `npx expo-doctor`.
+3. Run `npm test`, `npm run lint`, `npx tsc --noEmit` and `npx expo-doctor`.
 4. Open a pull request into `main`.
 
 ---
@@ -383,8 +388,8 @@ every merge to `main` updates the website.
 ## 🗺 Roadmap
 
 - [ ] Publish on Google Play
-- [ ] Automated unit tests for the game engine
-- [ ] Play against the computer
+- [x] Automated unit tests for the game engine
+- [ ] Play against the computer (rules done; computer player and screens next)
 - [ ] Multiplayer
 
 ---
