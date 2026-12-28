@@ -14,13 +14,19 @@ export type Point = { x: number; y: number };
 export type Direction = 'up' | 'down' | 'left' | 'right';
 export type GameStatus = 'ready' | 'playing' | 'paused' | 'over';
 
-export type GameState = {
+/** One snake on the board and where it is heading. */
+export type MovingSnake = {
   /** Cells the snake occupies, head first. */
   snake: Point[];
   /** Direction of the last move. */
   direction: Direction;
-  /** Turns the player swiped, applied one per tick. */
+  /** Turns waiting to happen, applied one per move. */
   queuedTurns: Direction[];
+};
+
+export type MoveOutcome = 'moved' | 'ate' | 'hitWall' | 'bitSelf';
+
+export type GameState = MovingSnake & {
   food: Point;
   score: number;
   status: GameStatus;
@@ -85,53 +91,69 @@ export function placeFood(snake: Point[], random: Random = Math.random): Point |
 export function queueTurn(state: GameState, turn: Direction): GameState {
   if (state.status !== 'ready' && state.status !== 'playing') return state;
 
-  const { queuedTurns } = state;
-  const previous = queuedTurns[queuedTurns.length - 1] ?? state.direction;
-  if (turn === previous || turn === OPPOSITE[previous]) return state;
-  if (queuedTurns.length >= MAX_QUEUED_TURNS) return state;
+  return addTurn(state, turn);
+}
 
-  return { ...state, queuedTurns: [...queuedTurns, turn] };
+/** The turn rules on their own, shared by every game mode. */
+export function addTurn<T extends MovingSnake>(mover: T, turn: Direction): T {
+  const { queuedTurns } = mover;
+  const previous = queuedTurns[queuedTurns.length - 1] ?? mover.direction;
+  if (turn === previous || turn === OPPOSITE[previous]) return mover;
+  if (queuedTurns.length >= MAX_QUEUED_TURNS) return mover;
+
+  return { ...mover, queuedTurns: [...queuedTurns, turn] };
 }
 
 /**
- * One heartbeat of the game. Like a train: add a car at the front, drop one
- * at the back. Eating skips dropping the back car, so the snake grows.
+ * Moves one snake one cell, shared by every game mode. Like a train: add a
+ * car at the front, drop one at the back. Eating skips dropping the back car,
+ * so the snake grows, until it reaches maxLength.
  */
+export function moveSnake(
+  mover: MovingSnake,
+  food: Point,
+  maxLength = Infinity,
+): MovingSnake & { outcome: MoveOutcome } {
+  const [direction = mover.direction, ...queuedTurns] = mover.queuedTurns;
+  const { snake } = mover;
+  const newHead = { x: snake[0].x + STEP[direction].x, y: snake[0].y + STEP[direction].y };
+
+  const ate = samePoint(newHead, food);
+  // The tail moves out of the way, unless the snake is growing.
+  const body = ate && snake.length < maxLength ? snake : snake.slice(0, -1);
+
+  const crash = isOutside(newHead)
+    ? 'hitWall'
+    : body.some((p) => samePoint(p, newHead))
+      ? 'bitSelf'
+      : null;
+  if (crash) return { snake, direction, queuedTurns: [], outcome: crash };
+
+  return { snake: [newHead, ...body], direction, queuedTurns, outcome: ate ? 'ate' : 'moved' };
+}
+
+/** One heartbeat of the game. */
 export function tick(
   state: GameState,
   random: Random = Math.random,
 ): { state: GameState; event: TickEvent | null } {
   if (state.status !== 'playing') return { state, event: null };
 
-  const [direction = state.direction, ...queuedTurns] = state.queuedTurns;
-  const head = state.snake[0];
-  const newHead = { x: head.x + STEP[direction].x, y: head.y + STEP[direction].y };
+  const { outcome, ...moved } = moveSnake(state, state.food);
 
-  const willEat = samePoint(newHead, state.food);
-  // The tail moves out of the way this tick, unless the snake is growing.
-  const body = willEat ? state.snake : state.snake.slice(0, -1);
-
-  if (isOutside(newHead) || body.some((p) => samePoint(p, newHead))) {
-    return {
-      state: { ...state, direction, queuedTurns: [], status: 'over' },
-      event: 'crashed',
-    };
+  if (outcome === 'hitWall' || outcome === 'bitSelf') {
+    return { state: { ...state, ...moved, status: 'over' }, event: 'crashed' };
   }
-
-  const snake = [newHead, ...body];
-
-  if (!willEat) {
-    return { state: { ...state, snake, direction, queuedTurns }, event: 'moved' };
+  if (outcome === 'moved') {
+    return { state: { ...state, ...moved }, event: 'moved' };
   }
 
   // No room left for food means the snake filled the board: game won.
-  const food = placeFood(snake, random);
+  const food = placeFood(moved.snake, random);
   return {
     state: {
       ...state,
-      snake,
-      direction,
-      queuedTurns,
+      ...moved,
       score: state.score + 1,
       food: food ?? state.food,
       status: food ? 'playing' : 'over',
