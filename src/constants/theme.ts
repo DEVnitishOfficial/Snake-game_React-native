@@ -7,8 +7,6 @@ export const colors = {
   border: '#24304A',
   snake: '#22C55E',
   snakeHead: '#4ADE80',
-  rival: '#D97706',
-  rivalHead: '#FBBF24',
   food: '#F43F5E',
   text: '#F8FAFC',
   textMuted: '#94A3B8',

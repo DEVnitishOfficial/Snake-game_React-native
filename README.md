@@ -34,8 +34,9 @@ reason behind it is written down in [Design decisions](#-design-decisions-and-wh
 
 - Swipe controls that work anywhere on the screen, even without lifting your finger
 - Plays in the browser too: phones, tablets, touch laptops and desktops, with keyboard controls
-- **You vs Computer:** a race for food from 30 seconds to 60 minutes, on three levels, with − and + buttons to change your
-  snake's speed at any moment
+- **You vs Computer:** a race for food from 30 seconds to 60 minutes, on three levels, with
+  − and + buttons to change your snake's speed at any moment
+- **10 snakes in 8 colors**, from king cobra to python. Your choice is remembered
 - The snake gets faster with every food it eats
 - Original retro background music that also speeds up
 - Separate sounds for eating and crashing, plus a mute button that is remembered
@@ -56,7 +57,7 @@ reason behind it is written down in [Design decisions](#-design-decisions-and-wh
 | Expo Router | 58 | File-based navigation (like the Next.js App Router) |
 | react-native-gesture-handler | 3.3 | Swipe detection |
 | expo-audio | 58 | Music and sound effects |
-| expo-sqlite (`kv-store`) | 58 | Saves the best score and mute setting on the device |
+| expo-sqlite (`kv-store`) | 58 | Saves the best score, mute setting and chosen snake on the device |
 | react-native-web | 0.21 | Renders the same components as HTML in the browser |
 | expo-symbols | 58 | Native icons (Apple SF Symbols / Google Material Symbols) |
 | EAS Build | cloud | Builds the Android app in the cloud, no Android Studio needed |
@@ -140,7 +141,8 @@ Snake-game_React-native/
 │   │   ├── index.tsx               # "/"     Home menu (title, Play, best score)
 │   │   ├── game.tsx                # "/game" Classic game: wires all the pieces together
 │   │   ├── match-setup.tsx         # "/match-setup" Choose the time and level
-│   │   └── match.tsx               # "/match" You vs Computer
+│   │   ├── match.tsx               # "/match" You vs Computer
+│   │   └── my-snake.tsx            # "/my-snake" Choose a snake and color
 │   │
 │   ├── features/snake/             # EVERYTHING ABOUT THE GAME
 │   │   ├── engine.ts               # Pure game rules: move, eat, grow, crash, speed (no React)
@@ -150,6 +152,7 @@ Snake-game_React-native/
 │   │   ├── constants.ts            # Tuning knobs: grid size, speeds
 │   │   ├── use-snake-game.ts       # The "brain + heartbeat": holds state, runs the game loop
 │   │   ├── match-options.ts        # Match choices, their labels and URL parameters
+│   │   ├── skins.ts                # The 10 snakes and 8 colors (looks only)
 │   │   ├── use-match.ts            # Runs a match: like use-snake-game.ts, but frame by frame
 │   │   ├── use-swipe.ts            # Finger movement → up/down/left/right
 │   │   ├── use-keyboard.web.ts    # Arrow keys, WASD, Space, Enter, + and − (web only)
@@ -159,14 +162,19 @@ Snake-game_React-native/
 │   │   ├── music-source.ts / .web.ts # The music file; on web, copies joined for a gapless loop
 │   │   ├── audio-mode.ts / .web.ts # Stay quiet when the phone is on silent
 │   │   ├── kv-store.ts / .web.ts   # Where data is kept: SQLite on phones, localStorage on web
-│   │   ├── storage.ts              # Everything saved on the device (best score, mute)
+│   │   ├── storage.ts              # Everything saved on the device (best score, mute, chosen snake)
 │   │   └── components/
 │   │       ├── board.tsx           # Draws the board, snakes and food
+│   │       ├── snake-body.tsx      # Draws one snake in its color and pattern
+│   │       ├── snake-preview.tsx   # A still snake for menus
+│   │       ├── skin-picker.tsx     # Color and snake choices
+│   │       ├── speed-control.tsx   # − and + buttons in a match
 │   │       ├── game-header.tsx     # Top bar: back, score or clock, mute, pause
 │   │       └── game-overlay.tsx    # "Swipe to start", "Paused", "Game over" cards
 │   │
 │   ├── components/                 # Shared UI used by any screen
 │   │   ├── primary-button.tsx
+│   │   ├── choice-screen.tsx       # Frame for screens where you pick options
 │   │   ├── option-group.tsx        # A row of choices where one is picked
 │   │   └── icon-button.tsx
 │   └── constants/theme.ts          # Colors, spacing, radius: the single source of styling
@@ -289,6 +297,7 @@ Music volume (`0.35`) and its maximum tempo (`1.5×`) are at the top of
 | **The computer finds food with a breadth-first search** | It always finds a shortest route, is easy to test, runs on the device and needs no internet. Harder levels move faster, wander less, and forget less often to check for a way out. |
 | **Snakes stop growing at 40 cells in a match** | Two snakes growing for up to 60 minutes would fill the board. The score keeps counting. |
 | **Changing speed keeps a half-finished wait half finished** | Restarting the wait on every tap would freeze the snake while someone taps quickly. |
+| **Snake looks are data, not images** | A snake is a short repeating pattern in `skins.ts`. Any snake works in any color, adding one takes a few lines, and there are no image files to download. The rules never read it, so no choice gives an edge. |
 | **Timer kept in a hook, with a ref for the latest state** | The timer always reads fresh state (no stale closures) and is cleared when the game pauses or the screen closes, so it never leaks. |
 | **U-turns ignored, and up to 2 queued turns** | Reversing would make the snake bite its own neck instantly. Queuing lets quick "up then left" swipes both register, while still blocking a sneaky U-turn between two moves. |
 | **Food placed only on empty cells** | It can never appear under the snake, and the game ends cleanly if the board ever fills up. |
@@ -400,7 +409,7 @@ every merge to `main` updates the website.
 
 - [ ] Publish on Google Play
 - [x] Automated unit tests for the game engine
-- [ ] Play against the computer (playable with speed control; snake choice next)
+- [x] Play against the computer, with speed control and a choice of snakes
 - [ ] Multiplayer
 
 ---

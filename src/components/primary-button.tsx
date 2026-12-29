@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.xl,
     borderRadius: radius.lg,
-    minWidth: 200,
+    minWidth: 240,
     alignItems: 'center',
   },
   secondary: {

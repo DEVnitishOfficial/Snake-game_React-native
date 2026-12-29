@@ -9,7 +9,13 @@ import { Board } from '@/features/snake/components/board';
 import { GameHeader } from '@/features/snake/components/game-header';
 import { GameOverlay } from '@/features/snake/components/game-overlay';
 import { getSpeedProgress } from '@/features/snake/engine';
-import { getBestScore, getMuted, saveBestScore, saveMuted } from '@/features/snake/storage';
+import {
+  getBestScore,
+  getMuted,
+  getSkin,
+  saveBestScore,
+  saveMuted,
+} from '@/features/snake/storage';
 import { useGameMusic } from '@/features/snake/use-game-music';
 import { useGameSounds } from '@/features/snake/use-game-sounds';
 import { useKeyboard } from '@/features/snake/use-keyboard';
@@ -22,6 +28,7 @@ import { useSwipe } from '@/features/snake/use-swipe';
 export default function GameScreen() {
   const isShort = useWindowDimensions().height < SHORT_SCREEN;
   const [muted, setMuted] = useState(getMuted);
+  const [skin] = useState(getSkin);
   const [best, setBest] = useState(getBestScore);
   const [isNewBest, setIsNewBest] = useState(false);
 
@@ -95,10 +102,7 @@ export default function GameScreen() {
       {/* Swipe anywhere in this area to steer. */}
       <GestureDetector gesture={swipe}>
         <View style={styles.playArea}>
-          <Board
-            food={game.food}
-            snakes={[{ points: game.snake, color: colors.snake, headColor: colors.snakeHead }]}
-          >
+          <Board food={game.food} snakes={[{ points: game.snake, skin }]}>
             {!isShort && overlay}
           </Board>
           {/* Short screens: spread the card over the whole play area instead. */}

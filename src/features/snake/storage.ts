@@ -1,4 +1,5 @@
 import { kvStore } from './kv-store';
+import { parseSkin, type Skin } from './skins';
 
 // Everything the game saves on the device lives here, so it survives
 // closing the app. Like a tiny database layer:
@@ -7,6 +8,8 @@ import { kvStore } from './kv-store';
 const KEYS = {
   bestScore: 'snake.bestScore',
   muted: 'snake.muted',
+  snakeKind: 'snake.kind',
+  snakeColor: 'snake.color',
 } as const;
 
 export function getBestScore(): number {
@@ -24,6 +27,15 @@ export function getMuted(): boolean {
 
 export function saveMuted(muted: boolean): void {
   save(KEYS.muted, String(muted));
+}
+
+export function getSkin(): Skin {
+  return parseSkin(kvStore.getItemSync(KEYS.snakeKind), kvStore.getItemSync(KEYS.snakeColor));
+}
+
+export function saveSkin({ kind, color }: Skin): void {
+  save(KEYS.snakeKind, kind);
+  save(KEYS.snakeColor, color);
 }
 
 function save(key: string, value: string): void {

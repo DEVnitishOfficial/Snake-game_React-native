@@ -4,7 +4,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, SHORT_SCREEN, spacing } from '@/constants/theme';
+import { SHORT_SCREEN, spacing } from '@/constants/theme';
 import { Board } from '@/features/snake/components/board';
 import { GameHeader } from '@/features/snake/components/game-header';
 import { GameOverlay } from '@/features/snake/components/game-overlay';
@@ -17,7 +17,8 @@ import {
   parseMatchParams,
   speedNumber,
 } from '@/features/snake/match-options';
-import { getMuted, saveMuted } from '@/features/snake/storage';
+import { rivalSkin, SNAKE_COLORS } from '@/features/snake/skins';
+import { getMuted, getSkin, saveMuted } from '@/features/snake/storage';
 import { useGameMusic } from '@/features/snake/use-game-music';
 import { useGameSounds } from '@/features/snake/use-game-sounds';
 import { useKeyboard } from '@/features/snake/use-keyboard';
@@ -32,6 +33,8 @@ export default function MatchScreen() {
   const isShort = height < SHORT_SCREEN;
   const isWide = width >= WIDE_FOOTER;
   const [muted, setMuted] = useState(getMuted);
+  const [skin] = useState(getSkin);
+  const [rival] = useState(() => rivalSkin(skin.color, settings.level));
 
   const sounds = useGameSounds({ muted });
   const { match, turn, changeSpeed, pause, resume, restart } = useMatch(
@@ -65,7 +68,7 @@ export default function MatchScreen() {
     <GameOverlay
       status={status}
       isShort={isShort}
-      hint="Your snake is green. Eat more red dots than the computer."
+      hint={`Your snake is ${SNAKE_COLORS[skin.color].label.toLowerCase()}. Eat more red dots than the computer.`}
       title={result ? TITLES[result.winner] : ''}
       note={result ? describeEnd(result) : undefined}
       stats={[
@@ -101,8 +104,8 @@ export default function MatchScreen() {
             food={match.food}
             snakes={[
               // Drawn first, so the user's snake stays visible where they cross.
-              { points: players.computer.snake, color: colors.rival, headColor: colors.rivalHead },
-              { points: players.user.snake, color: colors.snake, headColor: colors.snakeHead },
+              { points: players.computer.snake, skin: rival },
+              { points: players.user.snake, skin },
             ]}
           >
             {!isShort && overlay}
@@ -115,11 +118,23 @@ export default function MatchScreen() {
       {/* One row where it fits, to leave the board more height. */}
       <View style={styles.footer}>
         <View style={styles.scores}>
-          <Text style={[styles.score, styles.user, isWide && styles.scoreLeft]}>
+          <Text
+            style={[
+              styles.score,
+              { color: SNAKE_COLORS[skin.color].head },
+              isWide && styles.scoreLeft,
+            ]}
+          >
             You {players.user.score}
           </Text>
           {isWide && speedControl}
-          <Text style={[styles.score, styles.computer, isWide && styles.scoreRight]}>
+          <Text
+            style={[
+              styles.score,
+              { color: SNAKE_COLORS[rival.color].head },
+              isWide && styles.scoreRight,
+            ]}
+          >
             Computer ({LEVEL_LABELS[settings.level]}) {players.computer.score}
           </Text>
         </View>
@@ -180,11 +195,5 @@ const styles = StyleSheet.create({
   },
   scoreRight: {
     flex: 1,
-  },
-  user: {
-    color: colors.snakeHead,
-  },
-  computer: {
-    color: colors.rivalHead,
   },
 });

@@ -5,8 +5,10 @@ import { colors, radius, spacing } from '@/constants/theme';
 
 import { GRID_SIZE } from '../constants';
 import type { Point } from '../engine';
+import type { Skin } from '../skins';
+import { SnakeBody } from './snake-body';
 
-export type BoardSnake = { points: Point[]; color: string; headColor: string };
+export type BoardSnake = { points: Point[]; skin: Skin };
 
 type Props = {
   /** Later snakes are drawn on top of earlier ones. */
@@ -29,42 +31,31 @@ export function Board({ snakes, food, children }: Props) {
 
   return (
     <View style={[styles.board, { width: boardSize, height: boardSize }]}>
-      <Cell point={food} size={cellSize} color={colors.food} round />
-      {snakes.map(({ points, color, headColor }, snakeIndex) =>
-        points.map((point, index) => (
-          <Cell
-            key={`${snakeIndex}-${index}`}
-            point={point}
-            size={cellSize}
-            color={index === 0 ? headColor : color}
-          />
-        )),
-      )}
+      <View
+        style={[
+          styles.food,
+          {
+            left: food.x * cellSize + 1,
+            top: food.y * cellSize + 1,
+            width: cellSize - 2,
+            height: cellSize - 2,
+            borderRadius: cellSize / 2,
+          },
+        ]}
+      />
+      {snakes.map(({ points, skin }, index) => (
+        <SnakeBody key={index} points={points} skin={skin} cellSize={cellSize} />
+      ))}
       {children}
     </View>
   );
 }
 
-type CellProps = { point: Point; size: number; color: string; round?: boolean };
-
-function Cell({ point, size, color, round }: CellProps) {
-  const gap = 1;
-  return (
-    <View
-      style={{
-        position: 'absolute',
-        left: point.x * size + gap,
-        top: point.y * size + gap,
-        width: size - gap * 2,
-        height: size - gap * 2,
-        borderRadius: round ? size / 2 : radius.sm / 2,
-        backgroundColor: color,
-      }}
-    />
-  );
-}
-
 const styles = StyleSheet.create({
+  food: {
+    position: 'absolute',
+    backgroundColor: colors.food,
+  },
   board: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
