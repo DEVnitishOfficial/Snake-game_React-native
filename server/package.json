@@ -1,0 +1,16 @@
+{
+  "name": "snake-rush-rooms",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test e2e/rooms.e2e.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261225.1",
+    "typescript": "~6.0.3",
+    "wrangler": "^4.177.0"
+  }
+}

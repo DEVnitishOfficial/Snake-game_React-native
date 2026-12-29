@@ -63,3 +63,23 @@ type DifficultySettings = {
   /** How often it forgets to check for a way out, and so may trap itself (0 to 1). */
   carelessChance: number;
 };
+
+// --- Group: 2 to 8 friends in one room ---
+
+export const MIN_GROUP_PLAYERS = 2;
+export const MAX_GROUP_PLAYERS = 8;
+
+/**
+ * The speeds a host can choose. The fastest match speeds are left out: every
+ * turn travels over the internet, and would often arrive a move too late.
+ */
+export const GROUP_SPEEDS_MS = MATCH_SPEEDS_MS.filter((ms) => ms >= 125);
+
+/** One food on the board for every this many snakes still in, so food stays a race. */
+export const SNAKES_PER_FOOD = 2;
+
+/** How long a player may be disconnected in one game, added up, before going out. */
+export const MAX_AWAY_MS = 10 * SECOND;
+
+export const MAX_NAME_LENGTH = 12;
+export const ROOM_CODE_LENGTH = 5;

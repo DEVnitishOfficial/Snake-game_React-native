@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "snake-rush-rooms",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "GameRoom" }]
+  },
+  "exports": {
+    "GameRoom": { "type": "durable-object", "storage": "sqlite" }
+  },
+  // Names pass through this server, so it keeps no logs.
+  "observability": { "enabled": false },
+  // Don't send Cloudflare statistics about how we use its tool.
+  "send_metrics": false
+}
