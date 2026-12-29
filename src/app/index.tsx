@@ -4,19 +4,22 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PrimaryButton } from '@/components/primary-button';
-import { colors, radius, SHORT_SCREEN, spacing } from '@/constants/theme';
-import { getBestScore } from '@/features/snake/storage';
+import { colors, SHORT_SCREEN, spacing } from '@/constants/theme';
+import { SnakePreview } from '@/features/snake/components/snake-preview';
+import { getBestScore, getSkin } from '@/features/snake/storage';
 
 // Route "/" (the first screen). Like Next.js app/page.tsx.
 export default function HomeScreen() {
   const isShort = useWindowDimensions().height < SHORT_SCREEN;
   const [best, setBest] = useState(getBestScore);
+  const [skin, setSkin] = useState(getSkin);
 
-  // Re-read the best score every time this screen comes back into view
-  // (e.g. after returning from a game).
+  // Re-read what other screens may have changed every time this one comes
+  // back into view.
   useFocusEffect(
     useCallback(() => {
       setBest(getBestScore());
+      setSkin(getSkin());
     }, []),
   );
 
@@ -24,11 +27,8 @@ export default function HomeScreen() {
     <SafeAreaView style={[styles.container, isShort && styles.row]}>
       <View style={styles.hero}>
         <View style={styles.logo}>
-          {[0, 1, 2, 3].map((i) => (
-            <View key={i} style={[styles.segment, i === 3 && styles.head]} />
-          ))}
-          <View style={styles.gap} />
-          <View style={[styles.segment, styles.food]} />
+          <SnakePreview skin={skin} length={6} cellSize={SEGMENT} />
+          <View style={styles.food} />
         </View>
         <View style={styles.titleBlock}>
           <Text style={styles.title}>SNAKE</Text>
@@ -39,13 +39,19 @@ export default function HomeScreen() {
 
       <View style={styles.actions}>
         <PrimaryButton label="PLAY" onPress={() => router.push('/game')} />
+        <PrimaryButton
+          label="VS COMPUTER"
+          onPress={() => router.push('/match-setup')}
+          secondary
+        />
+        <PrimaryButton label="MY SNAKE" onPress={() => router.push('/my-snake')} secondary />
         {best > 0 && <Text style={styles.best}>Best score: {best}</Text>}
       </View>
     </SafeAreaView>
   );
 }
 
-const SEGMENT = 22;
+const SEGMENT = 24;
 
 const styles = StyleSheet.create({
   container: {
@@ -63,22 +69,12 @@ const styles = StyleSheet.create({
   },
   logo: {
     flexDirection: 'row',
-    gap: 3,
+    gap: SEGMENT,
     marginBottom: spacing.sm,
   },
-  segment: {
+  food: {
     width: SEGMENT,
     height: SEGMENT,
-    borderRadius: radius.sm,
-    backgroundColor: colors.snake,
-  },
-  head: {
-    backgroundColor: colors.snakeHead,
-  },
-  gap: {
-    width: SEGMENT,
-  },
-  food: {
     backgroundColor: colors.food,
     borderRadius: SEGMENT / 2,
   },

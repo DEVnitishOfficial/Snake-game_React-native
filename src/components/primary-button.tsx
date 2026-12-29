@@ -5,16 +5,22 @@ import { colors, radius, spacing } from '@/constants/theme';
 type Props = {
   label: string;
   onPress: () => void;
+  /** An outlined, quieter button, for the less common choice. */
+  secondary?: boolean;
 };
 
-export function PrimaryButton({ label, onPress }: Props) {
+export function PrimaryButton({ label, onPress, secondary = false }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.button,
+        secondary && styles.secondary,
+        pressed && styles.pressed,
+      ]}
     >
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, secondary && styles.secondaryLabel]}>{label}</Text>
     </Pressable>
   );
 }
@@ -25,8 +31,18 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.xl,
     borderRadius: radius.lg,
-    minWidth: 200,
+    minWidth: 240,
     alignItems: 'center',
+  },
+  secondary: {
+    backgroundColor: colors.surface,
+    // Same outer size as the filled button.
+    borderWidth: 2,
+    borderColor: colors.snake,
+    paddingVertical: spacing.md - 2,
+  },
+  secondaryLabel: {
+    color: colors.text,
   },
   pressed: {
     opacity: 0.8,

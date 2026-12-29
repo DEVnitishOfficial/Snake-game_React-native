@@ -88,9 +88,29 @@ export function createMatch(
 }
 
 function createPlayer(snake: Point[], direction: Direction, tickMs = START_TICK_MS): MatchPlayer {
-  // A speed of zero would mean endless moves in no time.
-  if (!(tickMs > 0)) throw new Error('tickMs must be above zero');
+  checkTick(tickMs);
   return { snake, direction, queuedTurns: [], score: 0, tickMs, nextMoveInMs: tickMs };
+}
+
+/** A speed of zero would mean endless moves in no time. */
+function checkTick(tickMs: number) {
+  if (!(tickMs > 0)) throw new Error('tickMs must be above zero');
+}
+
+/**
+ * Change one snake's speed, even mid-match. A half-finished wait stays half
+ * finished, so tapping the buttons quickly can neither skip nor stall a move.
+ */
+export function setMatchSpeed(state: MatchState, id: PlayerId, tickMs: number): MatchState {
+  checkTick(tickMs);
+  const player = state.players[id];
+  if (player.tickMs === tickMs) return state;
+
+  const nextMoveInMs = player.nextMoveInMs * (tickMs / player.tickMs);
+  return {
+    ...state,
+    players: { ...state.players, [id]: { ...player, tickMs, nextMoveInMs } },
+  };
 }
 
 /** Steer one snake. The same U-turn rules as the classic game apply. */

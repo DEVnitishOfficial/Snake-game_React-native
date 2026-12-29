@@ -1,6 +1,6 @@
 // Browser storage, with the same shape as the phone version.
 // expo-sqlite can run on the web, but it needs WebAssembly and special server
-// headers. localStorage does the same job for two small settings.
+// headers. localStorage does the same job for a few small settings.
 
 export const kvStore = {
   getItemSync(key: string): string | null {
