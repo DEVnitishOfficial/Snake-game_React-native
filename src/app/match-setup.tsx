@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { ChoiceScreen } from '@/components/choice-screen';
 import { OptionGroup } from '@/components/option-group';
+import { PrimaryButton } from '@/components/primary-button';
 import {
   DEFAULT_MATCH,
   DURATION_OPTIONS,
@@ -25,8 +26,7 @@ export default function MatchSetupScreen() {
       onBack={goToMenu}
       title="You vs Computer"
       description="Eat more than the computer before time runs out. Hit a wall or bite yourself and you lose. The snakes can cross each other."
-      actionLabel="START"
-      onAction={start}
+      footer={<PrimaryButton label="START" onPress={start} />}
     >
       <OptionGroup
         label="TIME"

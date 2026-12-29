@@ -1,4 +1,5 @@
 import { kvStore } from './kv-store';
+import { cleanName } from './group-protocol';
 import { parseSkin, type Skin } from './skins';
 
 // Everything the game saves on the device lives here, so it survives
@@ -10,6 +11,7 @@ const KEYS = {
   muted: 'snake.muted',
   snakeKind: 'snake.kind',
   snakeColor: 'snake.color',
+  playerName: 'snake.playerName',
 } as const;
 
 export function getBestScore(): number {
@@ -36,6 +38,15 @@ export function getSkin(): Skin {
 export function saveSkin({ kind, color }: Skin): void {
   save(KEYS.snakeKind, kind);
   save(KEYS.snakeColor, color);
+}
+
+/** The name friends see. Empty until the user enters one. */
+export function getPlayerName(): string {
+  return cleanName(kvStore.getItemSync(KEYS.playerName) ?? '');
+}
+
+export function savePlayerName(name: string): void {
+  save(KEYS.playerName, name);
 }
 
 function save(key: string, value: string): void {
