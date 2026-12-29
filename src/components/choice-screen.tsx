@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { PrimaryButton } from '@/components/primary-button';
 import { colors, spacing } from '@/constants/theme';
 
 type Props = {
@@ -10,10 +9,10 @@ type Props = {
   onBack: () => void;
   title: string;
   description?: string;
-  actionLabel: string;
-  onAction: () => void;
   /** The choices. They scroll if they don't fit. */
-  children: ReactNode;
+  children?: ReactNode;
+  /** Usually the button to move on. Always in view, also on small screens. */
+  footer?: ReactNode;
 };
 
 /** The frame of every screen where the user picks options and then moves on. */
@@ -22,9 +21,8 @@ export function ChoiceScreen({
   onBack,
   title,
   description,
-  actionLabel,
-  onAction,
   children,
+  footer,
 }: Props) {
   return (
     <SafeAreaView style={styles.container}>
@@ -33,15 +31,19 @@ export function ChoiceScreen({
       </Pressable>
 
       <View style={styles.main}>
-        <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.content}
+          // Otherwise the first tap on a button only closes the keyboard.
+          keyboardShouldPersistTaps="handled"
+        >
           <View style={styles.intro}>
             <Text style={styles.title}>{title}</Text>
             {description && <Text style={styles.description}>{description}</Text>}
           </View>
           {children}
         </ScrollView>
-        {/* Outside the scrolling part, so it is always in view on small screens. */}
-        <PrimaryButton label={actionLabel} onPress={onAction} />
+        {footer}
       </View>
     </SafeAreaView>
   );

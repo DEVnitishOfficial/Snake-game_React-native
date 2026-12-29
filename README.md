@@ -141,6 +141,12 @@ reaches the app. Run these inside `server/`, after `npm install` there:
 | `npm test` | Play whole games against the real server over real connections (about 40 seconds) |
 | `npm run typecheck` | Type-check the server |
 
+**To try it:** run `npm run dev` in `server/` and `npx expo start` in the main folder, both
+at the same time. The app finds the server on your computer by itself. Phones need the same
+Wi-Fi, and Windows may ask to allow Node.js or workerd through the firewall.
+
+**Group play is hidden in release builds** until `LIVE_URL` in `rooms-url.ts` is set.
+
 The room logic itself is tested by `npm test` in the main folder.
 
 ---
@@ -156,6 +162,8 @@ Snake-game_React-native/
 │   │   ├── game.tsx                # "/game" Classic game: wires all the pieces together
 │   │   ├── match-setup.tsx         # "/match-setup" Choose the time and level
 │   │   ├── match.tsx               # "/match" You vs Computer
+│   │   ├── friends.tsx             # "/friends" Enter a name, create a room or join one
+│   │   ├── room.tsx                # "/room" The waiting room
 │   │   └── my-snake.tsx            # "/my-snake" Choose a snake and color
 │   │
 │   ├── features/snake/             # EVERYTHING ABOUT THE GAME
@@ -163,6 +171,8 @@ Snake-game_React-native/
 │   │   ├── match-engine.ts         # Player vs computer rules: two snakes, a clock, a winner
 │   │   ├── group-engine.ts         # Group rules: 2 to 8 friends, last snake alive wins
 │   │   ├── group-protocol.ts       # Messages between the app and the room server
+│   │   ├── room-client.ts          # Connects to a room and gets back in after a lost connection
+│   │   ├── rooms-url.ts            # Where the room server is
 │   │   ├── computer-player.ts      # The computer's brain: picks its next direction
 │   │   ├── __tests__/              # Tests for the rules and the computer player
 │   │   ├── constants.ts            # Tuning knobs: grid size, speeds
@@ -432,7 +442,7 @@ every merge to `main` updates the website.
 - [ ] Publish on Google Play
 - [x] Automated unit tests for the game engine
 - [x] Play against the computer, with speed control and a choice of snakes
-- [ ] Play with friends using a room code (rules and room server done; screens next)
+- [ ] Play with friends using a room code (rules, room server and waiting room done; live match next)
 
 ---
 

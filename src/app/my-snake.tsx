@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useWindowDimensions } from 'react-native';
 
 import { ChoiceScreen } from '@/components/choice-screen';
+import { PrimaryButton } from '@/components/primary-button';
 import { SHORT_SCREEN } from '@/constants/theme';
 import { SkinPicker } from '@/features/snake/components/skin-picker';
 import type { Skin } from '@/features/snake/skins';
@@ -27,8 +28,7 @@ export default function MySnakeScreen() {
       title="My snake"
       // Left out on short screens, so the snakes peek out below the colors.
       description={isShort ? undefined : 'Pick your favorite. They all play the same.'}
-      actionLabel="DONE"
-      onAction={goToMenu}
+      footer={<PrimaryButton label="DONE" onPress={goToMenu} />}
     >
       <SkinPicker skin={skin} onChange={choose} />
     </ChoiceScreen>

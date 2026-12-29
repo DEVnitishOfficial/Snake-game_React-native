@@ -6,11 +6,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { PrimaryButton } from '@/components/primary-button';
 import { colors, SHORT_SCREEN, spacing } from '@/constants/theme';
 import { SnakePreview } from '@/features/snake/components/snake-preview';
+import { ROOMS_URL } from '@/features/snake/rooms-url';
 import { getBestScore, getSkin } from '@/features/snake/storage';
 
 // Route "/" (the first screen). Like Next.js app/page.tsx.
 export default function HomeScreen() {
-  const isShort = useWindowDimensions().height < SHORT_SCREEN;
+  const { height } = useWindowDimensions();
+  const isShort = height < SHORT_SCREEN;
+  const isCompact = height < COMPACT_SCREEN;
   const [best, setBest] = useState(getBestScore);
   const [skin, setSkin] = useState(getSkin);
 
@@ -23,6 +26,8 @@ export default function HomeScreen() {
     }, []),
   );
 
+  const bestText = best > 0 ? `Best score: ${best}` : null;
+
   return (
     <SafeAreaView style={[styles.container, isShort && styles.row]}>
       <View style={styles.hero}>
@@ -31,27 +36,40 @@ export default function HomeScreen() {
           <View style={styles.food} />
         </View>
         <View style={styles.titleBlock}>
-          <Text style={styles.title}>SNAKE</Text>
-          <Text style={[styles.title, styles.titleAccent]}>RUSH</Text>
+          <Text style={[styles.title, isCompact && styles.titleCompact]}>SNAKE</Text>
+          <Text style={[styles.title, isCompact && styles.titleCompact, styles.titleAccent]}>RUSH</Text>
         </View>
-        <Text style={styles.tagline}>Eat. Grow. Don&apos;t bite yourself.</Text>
+        {/* Small screens have room for only one of the two lines. */}
+        <Text style={styles.tagline}>
+          {(isCompact && bestText) || "Eat. Grow. Don't bite yourself."}
+        </Text>
       </View>
 
-      <View style={styles.actions}>
+      <View style={[styles.actions, isCompact && styles.actionsCompact]}>
         <PrimaryButton label="PLAY" onPress={() => router.push('/game')} />
         <PrimaryButton
           label="VS COMPUTER"
           onPress={() => router.push('/match-setup')}
           secondary
         />
+        {ROOMS_URL && (
+          <PrimaryButton
+            label="WITH FRIENDS"
+            onPress={() => router.push('/friends')}
+            secondary
+          />
+        )}
         <PrimaryButton label="MY SNAKE" onPress={() => router.push('/my-snake')} secondary />
-        {best > 0 && <Text style={styles.best}>Best score: {best}</Text>}
+        {!isCompact && bestText && <Text style={styles.best}>{bestText}</Text>}
       </View>
     </SafeAreaView>
   );
 }
 
 const SEGMENT = 24;
+
+/** Below this height, four buttons and the title need to move closer together. */
+const COMPACT_SCREEN = 640;
 
 const styles = StyleSheet.create({
   container: {
@@ -84,6 +102,9 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     letterSpacing: 8,
   },
+  titleCompact: {
+    fontSize: 44,
+  },
   titleBlock: {
     alignItems: 'center',
   },
@@ -98,6 +119,9 @@ const styles = StyleSheet.create({
   actions: {
     alignItems: 'center',
     gap: spacing.md,
+  },
+  actionsCompact: {
+    gap: spacing.sm,
   },
   best: {
     color: colors.textMuted,

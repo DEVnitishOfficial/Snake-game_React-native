@@ -7,17 +7,20 @@ type Props = {
   onPress: () => void;
   /** An outlined, quieter button, for the less common choice. */
   secondary?: boolean;
+  disabled?: boolean;
 };
 
-export function PrimaryButton({ label, onPress, secondary = false }: Props) {
+export function PrimaryButton({ label, onPress, secondary = false, disabled = false }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
+      disabled={disabled}
       style={({ pressed }) => [
         styles.button,
         secondary && styles.secondary,
         pressed && styles.pressed,
+        disabled && styles.disabled,
       ]}
     >
       <Text style={[styles.label, secondary && styles.secondaryLabel]}>{label}</Text>
@@ -31,7 +34,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.xl,
     borderRadius: radius.lg,
-    minWidth: 240,
+    minWidth: 248,
     alignItems: 'center',
   },
   secondary: {
@@ -47,6 +50,9 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.8,
     transform: [{ scale: 0.97 }],
+  },
+  disabled: {
+    opacity: 0.5,
   },
   label: {
     color: colors.background,
