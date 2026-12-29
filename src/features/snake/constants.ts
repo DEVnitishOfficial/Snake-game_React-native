@@ -80,3 +80,6 @@ export const SNAKES_PER_FOOD = 2;
 
 /** How long a player may be disconnected in one game, added up, before going out. */
 export const MAX_AWAY_MS = 10 * SECOND;
+
+export const MAX_NAME_LENGTH = 12;
+export const ROOM_CODE_LENGTH = 5;

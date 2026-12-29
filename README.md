@@ -130,6 +130,19 @@ npx expo start
 
 Run `npm test`, `npm run lint`, `npx tsc --noEmit` and `npx expo-doctor` before opening a pull request.
 
+### Room server (`server/`)
+
+The server for playing with friends. It has its own `package.json`, so nothing in it
+reaches the app. Run these inside `server/`, after `npm install` there:
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Run the server on this computer (no Cloudflare account needed) |
+| `npm test` | Play whole games against the real server over real connections (about 40 seconds) |
+| `npm run typecheck` | Type-check the server |
+
+The room logic itself is tested by `npm test` in the main folder.
+
 ---
 
 ## 📁 Project structure
@@ -149,6 +162,7 @@ Snake-game_React-native/
 │   │   ├── engine.ts               # Pure game rules: move, eat, grow, crash, speed (no React)
 │   │   ├── match-engine.ts         # Player vs computer rules: two snakes, a clock, a winner
 │   │   ├── group-engine.ts         # Group rules: 2 to 8 friends, last snake alive wins
+│   │   ├── group-protocol.ts       # Messages between the app and the room server
 │   │   ├── computer-player.ts      # The computer's brain: picks its next direction
 │   │   ├── __tests__/              # Tests for the rules and the computer player
 │   │   ├── constants.ts            # Tuning knobs: grid size, speeds
@@ -303,6 +317,8 @@ Music volume (`0.35`) and its maximum tempo (`1.5×`) are at the top of
 | **Changing speed keeps a half-finished wait half finished** | Restarting the wait on every tap would freeze the snake while someone taps quickly. |
 | **Group games use one shared tick** | The host picks one speed for everyone, so the room server only has to send the board once per move. |
 | **A disconnected snake waits, for 10 seconds in total** | Left moving, it would usually hit a wall within seconds, before its player could return. Adding the time up stops anyone from pausing on purpose again and again. |
+| **The server decides everything** | Apps send only turns and draw what comes back. Nobody can cheat, and every screen shows the same game. |
+| **Each room is a Cloudflare Durable Object** | A tiny server per room code, kept in memory only. Nothing is stored, so names are gone when the room closes. |
 | **Snake looks are data, not images** | A snake is a short repeating pattern in `skins.ts`. Any snake works in any color, adding one takes a few lines, and there are no image files to download. The rules never read it, so no choice gives an edge. |
 | **Timer kept in a hook, with a ref for the latest state** | The timer always reads fresh state (no stale closures) and is cleared when the game pauses or the screen closes, so it never leaks. |
 | **U-turns ignored, and up to 2 queued turns** | Reversing would make the snake bite its own neck instantly. Queuing lets quick "up then left" swipes both register, while still blocking a sneaky U-turn between two moves. |
@@ -416,7 +432,7 @@ every merge to `main` updates the website.
 - [ ] Publish on Google Play
 - [x] Automated unit tests for the game engine
 - [x] Play against the computer, with speed control and a choice of snakes
-- [ ] Play with friends using a room code (rules done; room server and screens next)
+- [ ] Play with friends using a room code (rules and room server done; screens next)
 
 ---
 
