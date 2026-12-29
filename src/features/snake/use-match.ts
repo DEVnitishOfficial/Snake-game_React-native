@@ -12,9 +12,10 @@ import {
   pauseMatch,
   queueMatchTurn,
   resumeMatch,
+  setMatchSpeed,
   startMatch,
 } from './match-engine';
-import type { MatchSettings } from './match-options';
+import { type MatchSettings, stepSpeed } from './match-options';
 
 /** After a freeze, carry on from here instead of moving a snake many cells unseen. */
 const MAX_FRAME_MS = 250;
@@ -78,26 +79,35 @@ export function useMatch(
     (direction: Direction) => update((state) => startMatch(queueMatchTurn(state, 'user', direction))),
     [update],
   );
+  const changeSpeed = useCallback(
+    (step: 1 | -1) =>
+      update((state) =>
+        setMatchSpeed(state, 'user', stepSpeed(state.players.user.tickMs, step)),
+      ),
+    [update],
+  );
   const pause = useCallback(() => update(pauseMatch), [update]);
   const resume = useCallback(() => update(resumeMatch), [update]);
   const restart = useCallback(
-    () => update(() => newMatch({ durationMs, level })),
+    // Keep the speed the user settled on.
+    () => update((state) => newMatch({ durationMs, level }, state.players.user.tickMs)),
     [update, durationMs, level],
   );
 
-  return { match, turn, pause, resume, restart };
+  return { match, turn, changeSpeed, pause, resume, restart };
 }
 
-/** Both snakes move at the level's speed, so skill decides the match. */
-function newMatch({ durationMs, level }: MatchSettings): MatchState {
+/** The computer keeps the level's speed. The user starts at it too, then can change it. */
+function newMatch({ durationMs, level }: MatchSettings, userTickMs?: number): MatchState {
   const { tickMs } = DIFFICULTIES[level];
-  return createMatch({ durationMs, tickMs: { user: tickMs, computer: tickMs } });
+  return createMatch({ durationMs, tickMs: { user: userTickMs ?? tickMs, computer: tickMs } });
 }
 
-/** Time passes every frame, but the screen changes only on a move or a new second. */
+/** Time passes every frame, but the screen changes only on a move, a new speed or a new second. */
 function looksDifferent(a: MatchState, b: MatchState): boolean {
   return (
     a.status !== b.status ||
+    a.players.user.tickMs !== b.players.user.tickMs ||
     a.players.user.snake !== b.players.user.snake ||
     a.players.computer.snake !== b.players.computer.snake ||
     Math.ceil(a.remainingMs / 1000) !== Math.ceil(b.remainingMs / 1000)

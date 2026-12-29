@@ -8,8 +8,15 @@ import { colors, SHORT_SCREEN, spacing } from '@/constants/theme';
 import { Board } from '@/features/snake/components/board';
 import { GameHeader } from '@/features/snake/components/game-header';
 import { GameOverlay } from '@/features/snake/components/game-overlay';
+import { SpeedControl } from '@/features/snake/components/speed-control';
 import type { MatchResult } from '@/features/snake/match-engine';
-import { formatClock, LEVEL_LABELS, parseMatchParams } from '@/features/snake/match-options';
+import {
+  formatClock,
+  LEVEL_LABELS,
+  MAX_SPEED,
+  parseMatchParams,
+  speedNumber,
+} from '@/features/snake/match-options';
 import { getMuted, saveMuted } from '@/features/snake/storage';
 import { useGameMusic } from '@/features/snake/use-game-music';
 import { useGameSounds } from '@/features/snake/use-game-sounds';
@@ -21,18 +28,31 @@ import { useSwipe } from '@/features/snake/use-swipe';
 // the pieces together.
 export default function MatchScreen() {
   const settings = parseMatchParams(useLocalSearchParams());
-  const isShort = useWindowDimensions().height < SHORT_SCREEN;
+  const { width, height } = useWindowDimensions();
+  const isShort = height < SHORT_SCREEN;
+  const isWide = width >= WIDE_FOOTER;
   const [muted, setMuted] = useState(getMuted);
 
   const sounds = useGameSounds({ muted });
-  const { match, turn, pause, resume, restart } = useMatch(settings, ({ player, type }) => {
-    if (type === 'crashed') sounds.playCrash();
-    else if (player === 'user') sounds.playEat();
-  });
+  const { match, turn, changeSpeed, pause, resume, restart } = useMatch(
+    settings,
+    ({ player, type }) => {
+      if (type === 'crashed') sounds.playCrash();
+      else if (player === 'user') sounds.playEat();
+    },
+  );
   const { status, players, result } = match;
+  const speed = speedNumber(players.user.tickMs);
 
-  useGameMusic({ status, speedProgress: 0, muted });
-  useKeyboard({ status, onTurn: turn, onPause: pause, onResume: resume, onPlayAgain: restart });
+  useGameMusic({ status, speedProgress: (speed - 1) / (MAX_SPEED - 1), muted });
+  useKeyboard({
+    status,
+    onTurn: turn,
+    onPause: pause,
+    onResume: resume,
+    onPlayAgain: restart,
+    onSpeedChange: changeSpeed,
+  });
   const swipe = useSwipe(turn);
 
   const toggleMute = () => {
@@ -58,6 +78,8 @@ export default function MatchScreen() {
       onExit={goToSetup}
     />
   );
+
+  const speedControl = <SpeedControl speed={speed} onChange={changeSpeed} />;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -90,15 +112,25 @@ export default function MatchScreen() {
         </View>
       </GestureDetector>
 
-      <View style={styles.scores}>
-        <Text style={[styles.score, styles.user]}>You {players.user.score}</Text>
-        <Text style={[styles.score, styles.computer]}>
-          Computer ({LEVEL_LABELS[settings.level]}) {players.computer.score}
-        </Text>
+      {/* One row where it fits, to leave the board more height. */}
+      <View style={styles.footer}>
+        <View style={styles.scores}>
+          <Text style={[styles.score, styles.user, isWide && styles.scoreLeft]}>
+            You {players.user.score}
+          </Text>
+          {isWide && speedControl}
+          <Text style={[styles.score, styles.computer, isWide && styles.scoreRight]}>
+            Computer ({LEVEL_LABELS[settings.level]}) {players.computer.score}
+          </Text>
+        </View>
+        {!isWide && speedControl}
       </View>
     </SafeAreaView>
   );
 }
+
+/** From this width, the scores and the speed buttons share one row. */
+const WIDE_FOOTER = 600;
 
 const TITLES: Record<MatchResult['winner'], string> = {
   user: 'You win!',
@@ -124,16 +156,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  footer: {
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingBottom: spacing.md,
+  },
   scores: {
+    alignSelf: 'stretch',
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.lg,
-    paddingBottom: spacing.lg,
   },
   score: {
     fontSize: 16,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
+  },
+  // Equal-width sides keep the speed buttons still while the scores grow.
+  scoreLeft: {
+    flex: 1,
+    textAlign: 'right',
+  },
+  scoreRight: {
+    flex: 1,
   },
   user: {
     color: colors.snakeHead,

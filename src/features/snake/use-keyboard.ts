@@ -6,6 +6,8 @@ export type KeyboardOptions = {
   onPause: () => void;
   onResume: () => void;
   onPlayAgain: () => void;
+  /** Only for modes where the user sets the speed. */
+  onSpeedChange?: (step: 1 | -1) => void;
 };
 
 /** Phones steer by swiping. The real version is in use-keyboard.web.ts. */

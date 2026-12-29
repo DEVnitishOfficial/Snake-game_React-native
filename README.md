@@ -34,7 +34,8 @@ reason behind it is written down in [Design decisions](#-design-decisions-and-wh
 
 - Swipe controls that work anywhere on the screen, even without lifting your finger
 - Plays in the browser too: phones, tablets, touch laptops and desktops, with keyboard controls
-- **You vs Computer:** a race for food from 30 seconds to 60 minutes, on three levels
+- **You vs Computer:** a race for food from 30 seconds to 60 minutes, on three levels, with − and + buttons to change your
+  snake's speed at any moment
 - The snake gets faster with every food it eats
 - Original retro background music that also speeds up
 - Separate sounds for eating and crashing, plus a mute button that is remembered
@@ -151,7 +152,7 @@ Snake-game_React-native/
 │   │   ├── match-options.ts        # Match choices, their labels and URL parameters
 │   │   ├── use-match.ts            # Runs a match: like use-snake-game.ts, but frame by frame
 │   │   ├── use-swipe.ts            # Finger movement → up/down/left/right
-│   │   ├── use-keyboard.web.ts    # Arrow keys, WASD, Space, Enter (web only)
+│   │   ├── use-keyboard.web.ts    # Arrow keys, WASD, Space, Enter, + and − (web only)
 │   │   ├── use-game-sounds.ts      # Eat/crash sound effects (react to EVENTS)
 │   │   ├── use-game-music.ts       # Background music (follows game STATE)
 │   │   ├── use-audio-unlock.web.ts # Gets past the browser's sound blocking (web only)
@@ -287,6 +288,7 @@ Music volume (`0.35`) and its maximum tempo (`1.5×`) are at the top of
 | **Matches advance by elapsed time, not a shared tick** | Each snake has its own speed. The rules work out every move in the time that passed, so a slow phone and a fast one get the same match. |
 | **The computer finds food with a breadth-first search** | It always finds a shortest route, is easy to test, runs on the device and needs no internet. Harder levels move faster, wander less, and forget less often to check for a way out. |
 | **Snakes stop growing at 40 cells in a match** | Two snakes growing for up to 60 minutes would fill the board. The score keeps counting. |
+| **Changing speed keeps a half-finished wait half finished** | Restarting the wait on every tap would freeze the snake while someone taps quickly. |
 | **Timer kept in a hook, with a ref for the latest state** | The timer always reads fresh state (no stale closures) and is cleared when the game pauses or the screen closes, so it never leaks. |
 | **U-turns ignored, and up to 2 queued turns** | Reversing would make the snake bite its own neck instantly. Queuing lets quick "up then left" swipes both register, while still blocking a sneaky U-turn between two moves. |
 | **Food placed only on empty cells** | It can never appear under the snake, and the game ends cleanly if the board ever fills up. |
@@ -374,7 +376,7 @@ current step, what's left, and how to set up a new computer.
 |---|---|
 | Phone, tablet, touch laptop | Swipe anywhere around the board |
 | Computer | Arrow keys or WASD, or drag with the mouse |
-| Any keyboard | **Space** or **P** pauses and resumes, **Enter** plays again |
+| Any keyboard | **Space** or **P** pauses and resumes, **Enter** plays again, **+** and **−** change your speed (You vs Computer) |
 
 **Host it on Netlify:** choose **Add new site → Import an existing project**, pick this repo
 and deploy. [`netlify.toml`](netlify.toml) already holds the build settings. After that,
@@ -398,7 +400,7 @@ every merge to `main` updates the website.
 
 - [ ] Publish on Google Play
 - [x] Automated unit tests for the game engine
-- [ ] Play against the computer (playable; speed control and snake choice next)
+- [ ] Play against the computer (playable with speed control; snake choice next)
 - [ ] Multiplayer
 
 ---

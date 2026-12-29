@@ -32,6 +32,13 @@ export const MATCH_DURATIONS_MS = [
   60 * MINUTE,
 ] as const;
 
+/**
+ * The speeds a player can switch between during a match, as milliseconds between
+ * moves. Each is about a sixth faster than the last, so every step feels alike.
+ * Includes every computer speed below, because a match starts at the same speed.
+ */
+export const MATCH_SPEEDS_MS = [300, 250, 210, 180, 150, 125, 100, 85, 70] as const;
+
 /** Snakes stop growing here, so two of them fit the board in a long match. */
 export const MAX_MATCH_SNAKE_LENGTH = 40;
 

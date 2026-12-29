@@ -8,6 +8,7 @@ import {
   pauseMatch,
   queueMatchTurn,
   resumeMatch,
+  setMatchSpeed,
   startMatch,
 } from '../match-engine';
 
@@ -237,4 +238,47 @@ it('plays a full 60-minute match with the board always valid', () => {
 
   expect(match.result?.reason).toBe('time');
   expect(match.remainingMs).toBe(0);
+});
+
+describe('changing speed', () => {
+  const headX = (match: MatchState) => match.players.user.snake[0].x;
+
+  it('moves the snake more often and leaves the computer alone', () => {
+    const start = playing({ food: { x: 0, y: 19 } });
+    const fast = advanceMatch(setMatchSpeed(start, 'user', 50), 400).state;
+
+    expect(headX(fast) - headX(start)).toBe(8);
+    expect(start.players.computer.snake[0].x - fast.players.computer.snake[0].x).toBe(4);
+  });
+
+  it('keeps a half-finished wait half finished', () => {
+    const half = advanceMatch(playing(), 50).state;
+    expect(setMatchSpeed(half, 'user', 300).players.user.nextMoveInMs).toBe(150);
+    expect(setMatchSpeed(half, 'user', 60).players.user.nextMoveInMs).toBe(30);
+  });
+
+  it('cannot stall or rush the snake by switching back and forth', () => {
+    const start = playing({ food: { x: 0, y: 19 } });
+    let match = start;
+    for (let i = 0; i < 40; i++) {
+      match = setMatchSpeed(match, 'user', i % 2 ? 100 : 200);
+      match = advanceMatch(match, 10).state;
+    }
+    // 200 ms at each speed: one move at 200 and two at 100.
+    expect(headX(match) - headX(start)).toBeGreaterThanOrEqual(2);
+    expect(headX(match) - headX(start)).toBeLessThanOrEqual(3);
+  });
+
+  it('works before the start and while paused', () => {
+    const ready = createMatch({ durationMs: 30_000 }, first);
+    expect(setMatchSpeed(ready, 'user', 70)).toMatchObject({
+      status: 'ready',
+      players: { user: { tickMs: 70 } },
+    });
+    expect(setMatchSpeed(pauseMatch(playing()), 'user', 70).status).toBe('paused');
+  });
+
+  it('rejects a speed of zero', () => {
+    expect(() => setMatchSpeed(playing(), 'user', 0)).toThrow('above zero');
+  });
 });
