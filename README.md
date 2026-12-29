@@ -329,6 +329,7 @@ Music volume (`0.35`) and its maximum tempo (`1.5×`) are at the top of
 | **A disconnected snake waits, for 10 seconds in total** | Left moving, it would usually hit a wall within seconds, before its player could return. Adding the time up stops anyone from pausing on purpose again and again. |
 | **The server decides everything** | Apps send only turns and draw what comes back. Nobody can cheat, and every screen shows the same game. |
 | **Snakes stop growing sooner in big groups** | 8 snakes of 40 cells would cover most of the board and be slow on older phones, so all snakes together get 160 cells. |
+| **The celebration lives above the screens** | The board changes to the results after a moment. Inside either one, the confetti and the winning sound would be cut off. |
 | **Every player gets their own color** | The room keeps your chosen color if it is free, otherwise it picks an unused one. There are 8 colors for 8 players. |
 | **Each room is a Cloudflare Durable Object** | A tiny server per room code, kept in memory only. Nothing is stored, so names are gone when the room closes. |
 | **Snake looks are data, not images** | A snake is a short repeating pattern in `skins.ts`. Any snake works in any color, adding one takes a few lines, and there are no image files to download. The rules never read it, so no choice gives an edge. |
@@ -444,7 +445,7 @@ every merge to `main` updates the website.
 - [ ] Publish on Google Play
 - [x] Automated unit tests for the game engine
 - [x] Play against the computer, with speed control and a choice of snakes
-- [ ] Play with friends using a room code (rules, room server, waiting room and live match done; out messages, sounds and release next)
+- [ ] Play with friends using a room code (the game is done; put the server online, update the privacy texts and release as 1.2.0)
 
 ---
 

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -6,22 +5,26 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, SHORT_SCREEN, spacing } from '@/constants/theme';
 
 import type { GroupEvent } from '../group-engine';
+import { describeWinners } from '../group-options';
 import { type PackedGame, unpackCells } from '../group-protocol';
 import { formatClock, MAX_SPEED, speedNumber } from '../match-options';
 import { DEFAULT_SKIN, SNAKE_COLORS } from '../skins';
-import { getMuted, saveMuted } from '../storage';
 import { useGroupControls } from '../use-group-controls';
 import { useGameMusic } from '../use-game-music';
 import { useKeyboard } from '../use-keyboard';
 import { useSwipe } from '../use-swipe';
+import { Announcements } from './announcements';
 import { Board } from './board';
 import { Countdown } from './countdown';
 import { GameHeader } from './game-header';
 import { Scoreboard } from './scoreboard';
 import type { RoomProps } from './waiting-room';
+import { WinnerCard } from './winner-card';
 
 type Props = RoomProps & {
   game: PackedGame;
+  muted: boolean;
+  onToggleMute: () => void;
   subscribeEvents: (listener: (events: GroupEvent[]) => void) => () => void;
 };
 
@@ -34,12 +37,13 @@ export function GroupMatch({
   game,
   myId,
   isConnected,
+  muted,
+  onToggleMute,
   send,
   subscribeEvents,
   onLeave,
 }: Props) {
   const isShort = useWindowDimensions().height < SHORT_SCREEN;
-  const [muted, setMuted] = useState(getMuted);
   const { turn, isAppActive } = useGroupControls({ send, subscribeEvents, myId, muted });
 
   const isPlaying = room.phase === 'playing' && !game.result;
@@ -53,10 +57,8 @@ export function GroupMatch({
   useKeyboard({ status: 'ready', onTurn: turn });
   const swipe = useSwipe(turn);
 
-  const toggleMute = () => {
-    setMuted(!muted);
-    saveMuted(!muted);
-  };
+  const isOut = game.players.some(({ id, out }) => id === myId && out);
+  const isWinner = !!myId && !!game.result?.winners.includes(myId);
 
   const skinOf = (id: string) => room.members.find((member) => member.id === id)?.skin;
   const mySkin = (myId && skinOf(myId)) || DEFAULT_SKIN;
@@ -87,7 +89,7 @@ export function GroupMatch({
         title={formatClock(game.remainingMs)}
         subtitle="TIME LEFT"
         muted={muted}
-        onToggleMute={toggleMute}
+        onToggleMute={onToggleMute}
       />
 
       {/* Swipe anywhere in this area to steer. */}
@@ -99,6 +101,13 @@ export function GroupMatch({
                 hint={`You are ${SNAKE_COLORS[mySkin.color].label.toLowerCase()}, with the white circle`}
               />
             )}
+            {game.result && (
+              <WinnerCard
+                title={describeWinners(game.result, room.members, myId)}
+                message={isWinner ? 'What a game!' : 'Better luck next time!'}
+                isWinner={isWinner}
+              />
+            )}
             {!isConnected && (
               <View style={styles.lost}>
                 <Text style={styles.lostText}>Connection lost. Reconnecting…</Text>
@@ -106,6 +115,12 @@ export function GroupMatch({
             )}
           </Board>
           {isShort && scoreboard}
+          <Announcements
+            members={room.members}
+            myId={myId}
+            subscribeEvents={subscribeEvents}
+            idleText={isOut && !game.result ? "You're out. Cheer for your friends!" : undefined}
+          />
         </View>
       </GestureDetector>
 

@@ -1,7 +1,7 @@
 // What players see and choose around a group game: labels, texts and links.
 
 import { GROUP_SPEEDS_MS } from './constants';
-import type { OutReason } from './group-engine';
+import type { GroupEvent, OutReason } from './group-engine';
 import type { GroupSettings, PackedGame, RoomMember } from './group-protocol';
 import { DURATION_OPTIONS, speedNumber } from './match-options';
 import type { RoomState } from './room-client';
@@ -27,20 +27,64 @@ export const OUT_TEXTS: Record<OutReason, string> = {
   left: 'Left the game',
 };
 
+/** What happened to someone, for one player, for several, and for "you". */
+const OUT_NEWS: Record<OutReason, { one: string; many: string; you: string }> = {
+  hitWall: { one: 'hit the wall', many: 'hit the wall', you: 'hit the wall' },
+  bitSelf: {
+    one: 'bit their own tail',
+    many: 'bit their own tails',
+    you: 'bit your own tail',
+  },
+  left: { one: 'left the game', many: 'left the game', you: 'left the game' },
+};
+
+/** "Ravi hit the wall". Players who went out together, in the same way, share a line. */
+export function describeOuts(
+  events: GroupEvent[],
+  members: RoomMember[],
+  myId: string | null,
+): string[] {
+  return (Object.keys(OUT_NEWS) as OutReason[]).flatMap((reason) => {
+    const ids = events
+      .filter((event) => event.type === 'out' && event.reason === reason)
+      .map(({ playerId }) => playerId);
+    if (ids.length === 0) return [];
+
+    const isMe = ids.includes(myId ?? '');
+    const names = [
+      ...(isMe ? ['You'] : []),
+      ...ids.filter((id) => id !== myId).map((id) => nameOf(id, members)),
+    ];
+    // A long list of names doesn't fit a phone.
+    const shown =
+      names.length > 3 ? [...names.slice(0, 2), `${names.length - 2} others`] : names;
+    const news = OUT_NEWS[reason];
+    const text = names.length > 1 ? news.many : isMe ? news.you : news.one;
+    return `${listNames(shown)} ${text}`;
+  });
+}
+
+function nameOf(id: string, members: RoomMember[]): string {
+  return members.find((member) => member.id === id)?.name ?? 'Someone';
+}
+
+/** "Asha", "Asha and Ravi", "Asha, Ravi and Meera" */
+function listNames(names: string[]): string {
+  if (names.length === 1) return names[0];
+  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+}
+
 /** "You win!", "Ravi wins!" or, after an exact tie, "Ravi and you share the win". */
 export function describeWinners(
   { winners }: NonNullable<PackedGame['result']>,
   members: RoomMember[],
   myId: string | null,
 ): string {
-  const others = winners
-    .filter((id) => id !== myId)
-    .map((id) => members.find((member) => member.id === id)?.name ?? 'Someone');
+  const others = winners.filter((id) => id !== myId).map((id) => nameOf(id, members));
   const isMine = winners.length > others.length;
   if (winners.length === 1) return isMine ? 'You win!' : `${others[0]} wins!`;
 
-  const names = isMine ? [...others, 'you'] : others;
-  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)} share the win`;
+  return `${listNames(isMine ? [...others, 'you'] : others)} share the win`;
 }
 
 export const ERROR_TEXTS: Record<NonNullable<RoomState['error']>, string> = {

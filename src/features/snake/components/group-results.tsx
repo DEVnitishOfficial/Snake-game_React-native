@@ -18,13 +18,15 @@ type Props = RoomProps & {
 /** After a game: who won, and how everyone else did. */
 export function GroupResults({ game, result, onShowRoom, onLeave, ...room }: Props) {
   const { members } = room.room;
+  const isWinner = !!room.myId && result.winners.includes(room.myId);
+  const ending = game.remainingMs > 0 ? 'Last snake alive' : "Time's up";
 
   return (
     <ChoiceScreen
       backLabel="Leave"
       onBack={onLeave}
       title={describeWinners(result, members, room.myId)}
-      description={game.remainingMs > 0 ? 'Last snake alive' : "Time's up"}
+      description={isWinner ? `🏆 ${ending}` : `${ending}. Better luck next time!`}
       footer={
         <>
           <StartButton label="PLAY AGAIN" {...room} />

@@ -4,7 +4,7 @@ import { AppState } from 'react-native';
 import type { Direction } from './engine';
 import type { GroupEvent } from './group-engine';
 import type { ClientMessage } from './group-protocol';
-import { useGameSounds } from './use-game-sounds';
+import { useGameSounds, useOutSound } from './use-game-sounds';
 
 /** Holding a key down repeats it up to 60 times a second. The server needs it once. */
 const SAME_TURN_MS = 100;
@@ -20,6 +20,7 @@ type Options = {
 export function useGroupControls({ send, subscribeEvents, myId, muted }: Options) {
   const lastTurn = useRef<{ direction: Direction; at: number } | null>(null);
   const sounds = useGameSounds({ muted });
+  const playOut = useOutSound({ muted });
   const [isAppActive, setIsAppActive] = useState(true);
 
   const turn = useCallback(
@@ -34,10 +35,12 @@ export function useGroupControls({ send, subscribeEvents, myId, muted }: Options
   );
 
   const handleEvents = useEffectEvent((events: GroupEvent[]) => {
-    if (events.some(({ type }) => type === 'out')) sounds.playCrash();
-    else if (events.some(({ type, playerId }) => type === 'ate' && playerId === myId)) {
-      sounds.playEat();
-    }
+    const happened = (type: GroupEvent['type'], toMe: boolean) =>
+      events.some((event) => event.type === type && (event.playerId === myId) === toMe);
+    // One sound at a time, the most important one.
+    if (happened('out', true)) sounds.playCrash();
+    else if (happened('out', false)) playOut();
+    else if (happened('ate', true)) sounds.playEat();
   });
   useEffect(() => subscribeEvents((events) => handleEvents(events)), [subscribeEvents]);
 
