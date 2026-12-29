@@ -3,8 +3,9 @@
 What has been done, where we are now, and every step left to get Snake Rush live on Google
 Play.
 
-> **Last updated:** 2026-12-17
-> **Current position:** Step 6 of 8, *Play Console setup*, finishing the store listing.
+> **Last updated:** 2026-12-29
+> **Current position:** Step 7 of 8, *Closed test*, running with version 1.0.0. Meanwhile,
+> [version 1.1.0](#-version-110-next-update) is being prepared.
 
 The store listing text, the Play Console form answers and the graphics are in
 [`README.md`](README.md) in this folder. This file is the **journey and status**.
@@ -20,8 +21,8 @@ The store listing text, the Play Console form answers and the graphics are in
 | 3 | Create an Expo account and link the project | ✅ Done | PR #5, 2026-12-16 |
 | 4 | Test build (APK) installed on a real phone | ✅ Done | 2026-12-16, screenshots in PR #6 |
 | 5 | Store build (AAB) | ✅ Done | 2026-12-17, version 1.0.0 (code 2) |
-| 6 | Play Console setup: app, forms, store listing | 🟡 **In progress** | App created 2026-12-17 |
-| 7 | Closed test: 12+ testers for 14 days in a row | ⬜ Next | |
+| 6 | Play Console setup: app, forms, store listing | ✅ Done | App created 2026-12-17 |
+| 7 | Closed test: 12+ testers for 14 days in a row | 🟡 **In progress** | 6 days done on 2026-12-26, so 14 days on about 2027-01-03 |
 | 8 | Apply for production access, then go live | ⬜ | |
 
 ---
@@ -36,7 +37,9 @@ The store listing text, the Play Console form answers and the graphics are in
 | Expo account / owner | `devnitishofficial` |
 | EAS project ID | `db54ba3d-9d61-4e89-bf93-37228aa7b933` (in `app.json`) |
 | Privacy policy URL | https://devnitishofficial.github.io/Snake-game_React-native/privacy-policy.html |
-| Current app version | `1.0.0` (`version` in `app.json`) |
+| Version in the closed test | `1.0.0` (code 2) |
+| Next version | `1.1.0` (`version` in `app.json`), not built yet |
+| Website | Netlify, updated by every merge to `main`. Separate from the Play Store |
 | Last version code used | **2**, so the next production build gets 3 automatically |
 | Test build (APK, code 1) | https://expo.dev/accounts/devnitishofficial/projects/snake-rush/builds/28ef55d3-2fe2-4845-b0b2-20f49fad9b77 |
 | Store build (AAB, code 2) | https://expo.dev/accounts/devnitishofficial/projects/snake-rush/builds/45381f74-6242-4606-abea-5006ad4b3f8c |
@@ -125,9 +128,9 @@ The store listing text, the Play Console form answers and the graphics are in
 
 ---
 
-## 🟡 Step 6: finish Play Console setup (current)
+## ✅ Step 6: finish Play Console setup
 
-**Last known state:** the *Default store listing* page showed **"Some languages have
+**The problem at the time:** the *Default store listing* page showed **"Some languages have
 errors"** next to English (United States), and its status was **Draft**.
 
 **Already checked:** every image file meets Google's rules:
@@ -159,7 +162,7 @@ So the error is an **empty or unsaved field**.
 
 ---
 
-## ⬜ Step 7: Closed test (12+ testers for 14 days)
+## 🟡 Step 7: Closed test (12+ testers for 14 days) (current)
 
 **Why:** new personal developer accounts must run a closed test before Google allows a
 public release. It proves real people used the app. See Google's
@@ -219,6 +222,26 @@ with these instructions:
 
 **Done when:** **12+ testers have been opted in for 14 days in a row**, and **Apply for
 production** is clickable on the Dashboard.
+
+---
+
+## 🟡 Version 1.1.0 (next update)
+
+**What's new:** You vs Computer, speed control, 10 snakes in 8 colors, and party
+poppers when you win.
+
+| # | Do this | Status |
+|---|---|---|
+| 1 | Play it on a real phone with Expo Go, and take new screenshots | 🟡 **Now** |
+| 2 | Merge PR #12 (all the new features), then `release/1.1.0` | ⬜ |
+| 3 | From `main`, run `npx eas-cli@latest build --platform android --profile production` | ⬜ |
+| 4 | Upload the `.aab` to the closed testing track, with the 1.1.0 release notes from [`README.md`](README.md) | ⬜ |
+| 5 | Update the store listing: text and screenshots | ⬜ |
+
+- **Merging is safe for the test.** It updates the website and the privacy policy page. Testers
+  get nothing until a new `.aab` is uploaded.
+- **Data safety form:** no change. The chosen snake is saved only on the device, so the answer
+  stays "No data collected".
 
 ---
 

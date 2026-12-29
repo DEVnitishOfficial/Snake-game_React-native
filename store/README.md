@@ -18,12 +18,15 @@ The in-app icons and splash live in `../assets/` and are set in `../app.json`.
 
 ## Listing text
 
+This text describes **1.1.0**. Put it in Play Console only together with that version, so the
+listing never promises something the installed app doesn't have.
+
 **App name** (max 30): `Snake Rush`
 
 **Short description** (max 80):
 
 ```
-Classic snake with a rush: eat, grow, speed up and beat your best score!
+Classic snake with a rush. Play solo or race the computer. 10 snakes, no ads!
 ```
 
 **Full description** (max 4000):
@@ -31,19 +34,38 @@ Classic snake with a rush: eat, grow, speed up and beat your best score!
 ```
 Snake Rush is the classic snake game, rebuilt for today's phones.
 
-Swipe to steer. Eat the berries. Grow longer. But be careful: every bite makes you faster, and one wrong turn into a wall or your own tail ends the run.
+Swipe to steer. Eat the berries. Grow longer. But be careful: one wrong turn into a wall or your own tail ends the run.
+
+TWO WAYS TO PLAY
+• Classic: every bite makes you faster. How long can you last?
+• You vs Computer: race for the same food, from 30 seconds to 60 minutes. The highest score wins
+
+MAKE IT YOURS
+• 10 snakes, including king cobra, python, viper and rattlesnake
+• 8 colors for each of them
+• Easy, Medium and Hard computer players
+• Change your snake's speed at any moment in a match
 
 FEATURES
 • Simple swipe controls: play with one thumb
-• Gets faster as you grow, and so does the music
+• Music that speeds up with your snake
 • Original retro soundtrack and sound effects
-• Best score saved on your phone
+• Best score and chosen snake saved on your phone
 • Pause any time; the game also pauses itself when you leave the app
 • Mute button for quiet places
 • No ads, no account, no internet needed
 • No personal data collected
 
 How long can you survive the rush?
+```
+
+**Release notes, v1.1.0** (max 500):
+
+```
+New: You vs Computer! Race for food on three levels, from 30 seconds to 60 minutes.
+New: 10 snakes in 8 colors. Your choice is remembered.
+New: change your speed at any moment in a match.
+New: party poppers when you win!
 ```
 
 **Release notes, v1.0.0:**
