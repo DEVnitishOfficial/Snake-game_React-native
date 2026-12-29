@@ -1,7 +1,7 @@
+import { COUNTDOWN_MS } from '../../../src/features/snake/constants';
 import type { ClientMessage, ServerMessage } from '../../../src/features/snake/group-protocol';
 import { DEFAULT_SKIN } from '../../../src/features/snake/skins';
 import {
-  COUNTDOWN_MS,
   IDLE_ROOM_MS,
   JOIN_WITHIN_MS,
   KEEP_PLACE_MS,
@@ -112,6 +112,13 @@ describe('joining', () => {
 
   it('tells two players with the same name apart', () => {
     expect(roomOf('Ravi', 'ravi', 'RAVI').phones[0].names).toEqual(['Ravi', 'ravi 2', 'RAVI 3']);
+  });
+
+  it('gives every snake its own color, keeping the chosen one if it is free', () => {
+    const { phones } = roomOf(...'abcdefgh');
+    const colors = phones[0].view.members.map(({ skin }) => skin.color);
+    expect(colors[0]).toBe(DEFAULT_SKIN.color);
+    expect(new Set(colors).size).toBe(8);
   });
 
   it('refuses a ninth player and an empty name', () => {

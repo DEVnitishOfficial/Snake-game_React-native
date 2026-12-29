@@ -19,8 +19,9 @@ type Props = {
   subtitle: ReactNode;
   muted: boolean;
   onToggleMute: () => void;
-  canPause: boolean;
-  onPause: () => void;
+  /** Left out in games that can't be paused. */
+  canPause?: boolean;
+  onPause?: () => void;
 };
 
 /** The top bar of every game mode. */
@@ -31,7 +32,7 @@ export function GameHeader({
   subtitle,
   muted,
   onToggleMute,
-  canPause,
+  canPause = false,
   onPause,
 }: Props) {
   return (
@@ -53,14 +54,16 @@ export function GameHeader({
           label={muted ? 'Turn sound on' : 'Mute sound'}
           onPress={onToggleMute}
         />
-        <IconButton
-          icon={ICONS.pause}
-          label="Pause"
-          onPress={onPause}
-          // Pause on touch-down: Chrome can drop a tap made right after a swipe.
-          onPressIn={onPause}
-          hidden={!canPause}
-        />
+        {onPause && (
+          <IconButton
+            icon={ICONS.pause}
+            label="Pause"
+            onPress={onPause}
+            // Pause on touch-down: Chrome can drop a tap made right after a swipe.
+            onPressIn={onPause}
+            hidden={!canPause}
+          />
+        )}
       </View>
     </View>
   );

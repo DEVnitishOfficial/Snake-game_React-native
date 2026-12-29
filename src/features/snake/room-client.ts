@@ -4,6 +4,7 @@
 // Phones lose connections all the time (lifts, tunnels, opening another app), so
 // most of this file is about noticing that quickly and getting back in.
 
+import type { GroupEvent } from './group-engine';
 import type {
   ClientMessage,
   ErrorReason,
@@ -55,6 +56,7 @@ const START: RoomState = {
 export class RoomClient {
   private state = START;
   private listeners = new Set<() => void>();
+  private eventListeners = new Set<(events: GroupEvent[]) => void>();
   private socket: WebSocket | null = null;
   private code: string | undefined;
   private key: string | undefined;
@@ -75,6 +77,14 @@ export class RoomClient {
     this.listeners.add(listener);
     return () => {
       this.listeners.delete(listener);
+    };
+  };
+
+  /** For one-off things such as sounds. Everything lasting is in the state. */
+  subscribeEvents = (listener: (events: GroupEvent[]) => void) => {
+    this.eventListeners.add(listener);
+    return () => {
+      this.eventListeners.delete(listener);
     };
   };
 
@@ -153,6 +163,9 @@ export class RoomClient {
         break;
       case 'game':
         this.set({ game: message.game });
+        if (message.events.length > 0) {
+          for (const listener of this.eventListeners) listener(message.events);
+        }
         break;
       case 'error':
         this.fail(message.reason);

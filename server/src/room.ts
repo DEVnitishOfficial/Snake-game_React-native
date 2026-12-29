@@ -5,6 +5,7 @@
 // Everything is kept in memory only: when the room closes, the names are gone.
 
 import {
+  COUNTDOWN_MS,
   MAX_GROUP_PLAYERS,
   MIN_GROUP_PLAYERS,
 } from '../../src/features/snake/constants';
@@ -29,11 +30,10 @@ import {
   type RoomPhase,
   type ServerMessage,
 } from '../../src/features/snake/group-protocol';
+import { COLOR_NAMES, type SnakeColor } from '../../src/features/snake/skins';
 
 const SECOND = 1000;
 
-/** "3, 2, 1" before the snakes move. */
-export const COUNTDOWN_MS = 3 * SECOND;
 /** The app pings every few seconds. Quiet for this long = disconnected. */
 export const SILENT_MS = 8 * SECOND;
 /** Outside a game, a disconnected player keeps their place this long. */
@@ -197,7 +197,7 @@ export class Room {
     const member: Member = {
       id: `p${this.joined}`,
       name: this.uniqueName(clean),
-      skin,
+      skin: { ...skin, color: this.freeColor(skin.color) },
       away: false,
       left: false,
       key: this.createKey(),
@@ -262,8 +262,8 @@ export class Room {
     this.phase = 'countdown';
     this.nextStepAt = now + COUNTDOWN_MS;
     this.lastActiveAt = now;
-    this.sendRoom();
     this.sendGame([]);
+    this.sendRoom();
   }
 
   private advanceGame(now: number) {
@@ -360,6 +360,13 @@ export class Room {
     let unique = name;
     for (let i = 2; taken.has(unique.toLowerCase()); i++) unique = `${name} ${i}`;
     return unique;
+  }
+
+  /** The color they chose, unless a friend already has it. There is one for each player. */
+  private freeColor(wanted: SnakeColor): SnakeColor {
+    const taken = new Set(this.present().map(({ skin }) => skin.color));
+    if (!taken.has(wanted)) return wanted;
+    return COLOR_NAMES.find((color) => !taken.has(color)) ?? wanted;
   }
 
   private sendRoom() {

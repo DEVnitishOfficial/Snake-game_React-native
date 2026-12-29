@@ -163,7 +163,7 @@ Snake-game_React-native/
 │   │   ├── match-setup.tsx         # "/match-setup" Choose the time and level
 │   │   ├── match.tsx               # "/match" You vs Computer
 │   │   ├── friends.tsx             # "/friends" Enter a name, create a room or join one
-│   │   ├── room.tsx                # "/room" The waiting room
+│   │   ├── room.tsx                # "/room" Waiting room, group game and results
 │   │   └── my-snake.tsx            # "/my-snake" Choose a snake and color
 │   │
 │   ├── features/snake/             # EVERYTHING ABOUT THE GAME
@@ -328,6 +328,8 @@ Music volume (`0.35`) and its maximum tempo (`1.5×`) are at the top of
 | **Group games use one shared tick** | The host picks one speed for everyone, so the room server only has to send the board once per move. |
 | **A disconnected snake waits, for 10 seconds in total** | Left moving, it would usually hit a wall within seconds, before its player could return. Adding the time up stops anyone from pausing on purpose again and again. |
 | **The server decides everything** | Apps send only turns and draw what comes back. Nobody can cheat, and every screen shows the same game. |
+| **Snakes stop growing sooner in big groups** | 8 snakes of 40 cells would cover most of the board and be slow on older phones, so all snakes together get 160 cells. |
+| **Every player gets their own color** | The room keeps your chosen color if it is free, otherwise it picks an unused one. There are 8 colors for 8 players. |
 | **Each room is a Cloudflare Durable Object** | A tiny server per room code, kept in memory only. Nothing is stored, so names are gone when the room closes. |
 | **Snake looks are data, not images** | A snake is a short repeating pattern in `skins.ts`. Any snake works in any color, adding one takes a few lines, and there are no image files to download. The rules never read it, so no choice gives an edge. |
 | **Timer kept in a hook, with a ref for the latest state** | The timer always reads fresh state (no stale closures) and is cleared when the game pauses or the screen closes, so it never leaks. |
@@ -442,7 +444,7 @@ every merge to `main` updates the website.
 - [ ] Publish on Google Play
 - [x] Automated unit tests for the game engine
 - [x] Play against the computer, with speed control and a choice of snakes
-- [ ] Play with friends using a room code (rules, room server and waiting room done; live match next)
+- [ ] Play with friends using a room code (rules, room server, waiting room and live match done; out messages, sounds and release next)
 
 ---
 

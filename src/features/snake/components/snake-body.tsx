@@ -48,14 +48,22 @@ export const SnakeBody = memo(function SnakeBody({ points, skin, cellSize }: Pro
       >
         {isHead && <Face hornColor={feature === 'horns' ? shades.light : undefined} />}
         {!isHead && !isRattle && !isHood && mark && (
-          <View style={[MARKS[mark.shape], { backgroundColor: shades[mark.shade] }]} />
+          <Marking shape={mark.shape} color={shades[mark.shade]} />
         )}
       </View>
     );
   });
 });
 
-function Face({ hornColor }: { hornColor?: string }) {
+type Shape = NonNullable<Segment['mark']>['shape'];
+
+// Memo on both: cells move all the time, but what is on them stays the same.
+// With 8 snakes on the board, that is noticeably smoother on slow phones.
+const Marking = memo(function Marking({ shape, color }: { shape: Shape; color: string }) {
+  return <View style={[MARKS[shape], { backgroundColor: color }]} />;
+});
+
+const Face = memo(function Face({ hornColor }: { hornColor?: string }) {
   return (
     <>
       {hornColor && <View style={[styles.horn, styles.top, { backgroundColor: hornColor }]} />}
@@ -64,7 +72,7 @@ function Face({ hornColor }: { hornColor?: string }) {
       <View style={[styles.eye, styles.eyeBottom]} />
     </>
   );
-}
+});
 
 /** The direction from one cell to the next, in degrees: 0 = right, 90 = down. */
 function angleTo(from: Point | undefined, to: Point): number {
@@ -76,7 +84,7 @@ function angleTo(from: Point | undefined, to: Point): number {
 const mark = (style: ViewStyle): ViewStyle => ({ position: 'absolute', ...style });
 
 // In percent, so patterns fit any cell size.
-const MARKS: Record<NonNullable<Segment['mark']>['shape'], ViewStyle> = {
+const MARKS: Record<Shape, ViewStyle> = {
   dot: mark({ left: '25%', top: '25%', width: '50%', height: '50%', borderRadius: 99 }),
   square: mark({ left: '15%', top: '15%', width: '70%', height: '70%', borderRadius: 2 }),
   diamond: mark({
