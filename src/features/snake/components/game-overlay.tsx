@@ -7,14 +7,19 @@ import type { GameStatus } from '../engine';
 
 type Props = {
   status: GameStatus;
-  score: number;
-  best: number;
-  isNewBest: boolean;
   /** Not much height (a phone held sideways): lay the card out in a row. */
   isShort: boolean;
+  /** Shown before the start: what the player has to do. */
+  hint: string;
+  /** Shown at the end: the outcome, why it ended, and a highlight. */
+  title: string;
+  note?: string;
+  badge?: string;
+  stats: { label: string; value: number }[];
+  exitLabel: string;
   onResume: () => void;
   onPlayAgain: () => void;
-  onMenu: () => void;
+  onExit: () => void;
 };
 
 const START_HINT = Platform.OS === 'web' ? 'Swipe or press an arrow key' : 'Swipe to start';
@@ -22,13 +27,16 @@ const START_HINT = Platform.OS === 'web' ? 'Swipe or press an arrow key' : 'Swip
 /** The message shown over the board for each game state. */
 export function GameOverlay({
   status,
-  score,
-  best,
-  isNewBest,
   isShort,
+  hint,
+  title,
+  note,
+  badge,
+  stats,
+  exitLabel,
   onResume,
   onPlayAgain,
-  onMenu,
+  onExit,
 }: Props) {
   if (status === 'playing') return null;
 
@@ -36,7 +44,7 @@ export function GameOverlay({
     return (
       <View style={[styles.overlay, styles.light]} pointerEvents="none">
         <Text style={styles.title}>{START_HINT}</Text>
-        <Text style={styles.muted}>Eat the red dots. Avoid walls and yourself.</Text>
+        <Text style={styles.muted}>{hint}</Text>
       </View>
     );
   }
@@ -53,19 +61,21 @@ export function GameOverlay({
   return (
     <View style={[styles.overlay, isShort && styles.row]}>
       <View style={styles.group}>
-        <Text style={styles.title}>Game over</Text>
-        {isNewBest && <Text style={styles.badge}>NEW BEST!</Text>}
+        <Text style={styles.title}>{title}</Text>
+        {note && <Text style={styles.muted}>{note}</Text>}
+        {badge && <Text style={styles.badge}>{badge}</Text>}
 
         <View style={styles.stats}>
-          <Stat label="SCORE" value={score} />
-          <Stat label="BEST" value={best} />
+          {stats.map(({ label, value }) => (
+            <Stat key={label} label={label} value={value} />
+          ))}
         </View>
       </View>
 
       <View style={styles.group}>
         <PrimaryButton label="PLAY AGAIN" onPress={onPlayAgain} />
-        <Pressable accessibilityRole="button" hitSlop={12} onPress={onMenu}>
-          <Text style={styles.link}>Menu</Text>
+        <Pressable accessibilityRole="button" hitSlop={12} onPress={onExit}>
+          <Text style={styles.link}>{exitLabel}</Text>
         </Pressable>
       </View>
     </View>

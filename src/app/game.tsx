@@ -1,12 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { IconButton } from '@/components/icon-button';
 import { colors, SHORT_SCREEN, spacing } from '@/constants/theme';
 import { Board } from '@/features/snake/components/board';
+import { GameHeader } from '@/features/snake/components/game-header';
 import { GameOverlay } from '@/features/snake/components/game-overlay';
 import { getSpeedProgress } from '@/features/snake/engine';
 import { getBestScore, getMuted, saveBestScore, saveMuted } from '@/features/snake/storage';
@@ -15,12 +15,6 @@ import { useGameSounds } from '@/features/snake/use-game-sounds';
 import { useKeyboard } from '@/features/snake/use-keyboard';
 import { useSnakeGame } from '@/features/snake/use-snake-game';
 import { useSwipe } from '@/features/snake/use-swipe';
-
-const ICONS = {
-  soundOn: { ios: 'speaker.wave.2.fill', android: 'volume_up', web: 'volume_up' },
-  soundOff: { ios: 'speaker.slash.fill', android: 'volume_off', web: 'volume_off' },
-  pause: { ios: 'pause.fill', android: 'pause', web: 'pause' },
-} as const;
 
 // Route "/game". The screen wires the pieces together:
 // swipes -> game, game events -> sound effects + best score,
@@ -70,51 +64,41 @@ export default function GameScreen() {
   const overlay = (
     <GameOverlay
       status={game.status}
-      score={game.score}
-      best={best}
-      isNewBest={isNewBest}
       isShort={isShort}
+      hint="Eat the red dots. Avoid walls and yourself."
+      title="Game over"
+      badge={isNewBest ? 'NEW BEST!' : undefined}
+      stats={[
+        { label: 'SCORE', value: game.score },
+        { label: 'BEST', value: best },
+      ]}
+      exitLabel="Menu"
       onResume={resume}
       onPlayAgain={playAgain}
-      onMenu={goToMenu}
+      onExit={goToMenu}
     />
   );
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.side}>
-          <Pressable accessibilityRole="button" hitSlop={12} onPress={goToMenu}>
-            <Text style={styles.menu}>‹ Menu</Text>
-          </Pressable>
-        </View>
-
-        <View style={styles.scoreBox}>
-          <Text style={styles.score}>{game.score}</Text>
-          <Text style={styles.scoreLabel}>SCORE</Text>
-        </View>
-
-        <View style={[styles.side, styles.sideRight]}>
-          <IconButton
-            icon={muted ? ICONS.soundOff : ICONS.soundOn}
-            label={muted ? 'Turn sound on' : 'Mute sound'}
-            onPress={toggleMute}
-          />
-          <IconButton
-            icon={ICONS.pause}
-            label="Pause"
-            onPress={pause}
-            // Pause on touch-down: Chrome can drop a tap made right after a swipe.
-            onPressIn={pause}
-            hidden={game.status !== 'playing'}
-          />
-        </View>
-      </View>
+      <GameHeader
+        backLabel="Menu"
+        onBack={goToMenu}
+        title={game.score}
+        subtitle="SCORE"
+        muted={muted}
+        onToggleMute={toggleMute}
+        canPause={game.status === 'playing'}
+        onPause={pause}
+      />
 
       {/* Swipe anywhere in this area to steer. */}
       <GestureDetector gesture={swipe}>
         <View style={styles.playArea}>
-          <Board snake={game.snake} food={game.food}>
+          <Board
+            food={game.food}
+            snakes={[{ points: game.snake, color: colors.snake, headColor: colors.snakeHead }]}
+          >
             {!isShort && overlay}
           </Board>
           {/* Short screens: spread the card over the whole play area instead. */}
@@ -131,39 +115,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: spacing.md,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: spacing.md,
-  },
-  // Equal-width sides keep the score perfectly centered.
-  side: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  sideRight: {
-    justifyContent: 'flex-end',
-    gap: spacing.lg,
-  },
-  menu: {
-    color: colors.textMuted,
-    fontSize: 18,
-    fontWeight: '600',
-  },
-  scoreBox: {
-    alignItems: 'center',
-  },
-  score: {
-    color: colors.text,
-    fontSize: 28,
-    fontWeight: '900',
-  },
-  scoreLabel: {
-    color: colors.textMuted,
-    fontSize: 12,
-    letterSpacing: 2,
   },
   playArea: {
     flex: 1,

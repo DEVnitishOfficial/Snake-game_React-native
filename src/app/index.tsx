@@ -39,6 +39,11 @@ export default function HomeScreen() {
 
       <View style={styles.actions}>
         <PrimaryButton label="PLAY" onPress={() => router.push('/game')} />
+        <PrimaryButton
+          label="VS COMPUTER"
+          onPress={() => router.push('/match-setup')}
+          secondary
+        />
         {best > 0 && <Text style={styles.best}>Best score: {best}</Text>}
       </View>
     </SafeAreaView>

@@ -6,8 +6,11 @@ import { colors, radius, spacing } from '@/constants/theme';
 import { GRID_SIZE } from '../constants';
 import type { Point } from '../engine';
 
+export type BoardSnake = { points: Point[]; color: string; headColor: string };
+
 type Props = {
-  snake: Point[];
+  /** Later snakes are drawn on top of earlier ones. */
+  snakes: BoardSnake[];
   food: Point;
   /** Drawn on top of the board (e.g. the game-over card). */
   children?: ReactNode;
@@ -16,7 +19,7 @@ type Props = {
 const BORDER = 1;
 
 /** Draws the game. It only displays the state; it makes no decisions. */
-export function Board({ snake, food, children }: Props) {
+export function Board({ snakes, food, children }: Props) {
   const { width, height } = useWindowDimensions();
 
   // Whole-pixel cells keep the snake crisp on every screen density.
@@ -27,14 +30,16 @@ export function Board({ snake, food, children }: Props) {
   return (
     <View style={[styles.board, { width: boardSize, height: boardSize }]}>
       <Cell point={food} size={cellSize} color={colors.food} round />
-      {snake.map((point, index) => (
-        <Cell
-          key={index}
-          point={point}
-          size={cellSize}
-          color={index === 0 ? colors.snakeHead : colors.snake}
-        />
-      ))}
+      {snakes.map(({ points, color, headColor }, snakeIndex) =>
+        points.map((point, index) => (
+          <Cell
+            key={`${snakeIndex}-${index}`}
+            point={point}
+            size={cellSize}
+            color={index === 0 ? headColor : color}
+          />
+        )),
+      )}
       {children}
     </View>
   );
