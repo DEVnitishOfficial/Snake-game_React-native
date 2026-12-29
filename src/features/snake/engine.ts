@@ -118,14 +118,14 @@ export function addTurn<T extends MovingSnake>(mover: T, turn: Direction): T {
  */
 export function moveSnake(
   mover: MovingSnake,
-  food: Point,
+  food: Point | null,
   maxLength = Infinity,
 ): MovingSnake & { outcome: MoveOutcome } {
   const [direction = mover.direction, ...queuedTurns] = mover.queuedTurns;
   const { snake } = mover;
   const newHead = stepFrom(snake[0], direction);
 
-  const ate = samePoint(newHead, food);
+  const ate = food !== null && samePoint(newHead, food);
   // The tail moves out of the way, unless the snake is growing.
   const body = ate && snake.length < maxLength ? snake : snake.slice(0, -1);
 
