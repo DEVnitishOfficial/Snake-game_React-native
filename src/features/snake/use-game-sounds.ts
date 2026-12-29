@@ -2,10 +2,14 @@ import { type AudioPlayer, useAudioPlayer } from 'expo-audio';
 import { useCallback, useEffect } from 'react';
 
 import { respectSilentMode } from './audio-mode';
+import type { MatchResult } from './match-engine';
 import { useAudioUnlock } from './use-audio-unlock';
 
 const EAT_SOUND = require('../../../assets/sounds/eat.wav');
 const CRASH_SOUND = require('../../../assets/sounds/crash.wav');
+const WIN_SOUND = require('../../../assets/sounds/win.wav');
+const DRAW_SOUND = require('../../../assets/sounds/draw.wav');
+const LOSE_SOUND = require('../../../assets/sounds/lose.wav');
 
 /**
  * Short sound effects, triggered by game EVENTS (ate, crashed).
@@ -30,6 +34,33 @@ export function useGameSounds({ muted }: { muted: boolean }) {
   }, [crashPlayer, muted]);
 
   return { playEat, playCrash };
+}
+
+/** How a match ended: a celebration, a shrug or a sad trombone. */
+export function useResultSounds({ muted }: { muted: boolean }) {
+  const winPlayer = useAudioPlayer(WIN_SOUND);
+  const drawPlayer = useAudioPlayer(DRAW_SOUND);
+  const losePlayer = useAudioPlayer(LOSE_SOUND);
+
+  useAudioUnlock(winPlayer, false);
+  useAudioUnlock(drawPlayer, false);
+  useAudioUnlock(losePlayer, false);
+
+  const players = { user: winPlayer, draw: drawPlayer, computer: losePlayer };
+  const stopResult = () => Object.values(players).forEach((player) => player.pause());
+
+  // Muting during the ending silences it straight away.
+  useEffect(() => {
+    if (!muted) return;
+    [winPlayer, drawPlayer, losePlayer].forEach((player) => player.pause());
+  }, [muted, winPlayer, drawPlayer, losePlayer]);
+
+  return {
+    playResult: (winner: MatchResult['winner']) => {
+      if (!muted) playFromStart(players[winner]);
+    },
+    stopResult,
+  };
 }
 
 /** Rewind and play, so rapid repeats always sound from the beginning. */

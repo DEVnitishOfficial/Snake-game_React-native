@@ -39,6 +39,7 @@ reason behind it is written down in [Design decisions](#-design-decisions-and-wh
 - **10 snakes in 8 colors**, from king cobra to python. Your choice is remembered
 - The snake gets faster with every food it eats
 - Original retro background music that also speeds up
+- Win a match and party poppers go off. Winning, drawing and losing each have their own sound
 - Separate sounds for eating and crashing, plus a mute button that is remembered
 - Best score saved on the device
 - Pause button, and an automatic pause when a call comes in or you switch apps
@@ -154,9 +155,10 @@ Snake-game_React-native/
 │   │   ├── match-options.ts        # Match choices, their labels and URL parameters
 │   │   ├── skins.ts                # The 10 snakes and 8 colors (looks only)
 │   │   ├── use-match.ts            # Runs a match: like use-snake-game.ts, but frame by frame
+│   │   ├── use-match-result.ts     # Plays the ending of a match once
 │   │   ├── use-swipe.ts            # Finger movement → up/down/left/right
 │   │   ├── use-keyboard.web.ts    # Arrow keys, WASD, Space, Enter, + and − (web only)
-│   │   ├── use-game-sounds.ts      # Eat/crash sound effects (react to EVENTS)
+│   │   ├── use-game-sounds.ts      # Eat, crash, win, draw and lose sounds (react to EVENTS)
 │   │   ├── use-game-music.ts       # Background music (follows game STATE)
 │   │   ├── use-audio-unlock.web.ts # Gets past the browser's sound blocking (web only)
 │   │   ├── music-source.ts / .web.ts # The music file; on web, copies joined for a gapless loop
@@ -168,6 +170,7 @@ Snake-game_React-native/
 │   │       ├── snake-body.tsx      # Draws one snake in its color and pattern
 │   │       ├── snake-preview.tsx   # A still snake for menus
 │   │       ├── skin-picker.tsx     # Color and snake choices
+│   │       ├── party-poppers.tsx   # Confetti when you win
 │   │       ├── speed-control.tsx   # − and + buttons in a match
 │   │       ├── game-header.tsx     # Top bar: back, score or clock, mute, pause
 │   │       └── game-overlay.tsx    # "Swipe to start", "Paused", "Game over" cards

@@ -14,6 +14,8 @@ type Props = {
   /** Shown at the end: the outcome, why it ended, and a highlight. */
   title: string;
   note?: string;
+  /** A few words to the player, below the note. */
+  message?: string;
   badge?: string;
   stats: { label: string; value: number }[];
   exitLabel: string;
@@ -31,6 +33,7 @@ export function GameOverlay({
   hint,
   title,
   note,
+  message,
   badge,
   stats,
   exitLabel,
@@ -62,7 +65,12 @@ export function GameOverlay({
     <View style={[styles.overlay, isShort && styles.row]}>
       <View style={styles.group}>
         <Text style={styles.title}>{title}</Text>
-        {note && <Text style={styles.muted}>{note}</Text>}
+        {(note || message) && (
+          <View>
+            {note && <Text style={styles.muted}>{note}</Text>}
+            {message && <Text style={styles.message}>{message}</Text>}
+          </View>
+        )}
         {badge && <Text style={styles.badge}>{badge}</Text>}
 
         <View style={styles.stats}>
@@ -96,7 +104,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.md,
+    gap: spacing.sm + spacing.xs,
     padding: spacing.md,
     backgroundColor: 'rgba(11, 18, 32, 0.82)',
   },
@@ -109,7 +117,8 @@ const styles = StyleSheet.create({
   },
   group: {
     alignItems: 'center',
-    gap: spacing.md,
+    // Tight enough for the longest result to fit the smallest phone.
+    gap: spacing.sm + spacing.xs,
   },
   title: {
     color: colors.text,
@@ -141,6 +150,12 @@ const styles = StyleSheet.create({
   },
   muted: {
     color: colors.textMuted,
+    textAlign: 'center',
+  },
+  message: {
+    color: colors.text,
+    fontSize: 16,
+    fontWeight: '700',
     textAlign: 'center',
   },
   link: {

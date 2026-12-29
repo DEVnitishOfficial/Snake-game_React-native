@@ -8,6 +8,7 @@ import { SHORT_SCREEN, spacing } from '@/constants/theme';
 import { Board } from '@/features/snake/components/board';
 import { GameHeader } from '@/features/snake/components/game-header';
 import { GameOverlay } from '@/features/snake/components/game-overlay';
+import { PartyPoppers } from '@/features/snake/components/party-poppers';
 import { SpeedControl } from '@/features/snake/components/speed-control';
 import type { MatchResult } from '@/features/snake/match-engine';
 import {
@@ -20,9 +21,10 @@ import {
 import { rivalSkin, SNAKE_COLORS } from '@/features/snake/skins';
 import { getMuted, getSkin, saveMuted } from '@/features/snake/storage';
 import { useGameMusic } from '@/features/snake/use-game-music';
-import { useGameSounds } from '@/features/snake/use-game-sounds';
+import { useGameSounds, useResultSounds } from '@/features/snake/use-game-sounds';
 import { useKeyboard } from '@/features/snake/use-keyboard';
 import { useMatch } from '@/features/snake/use-match';
+import { useMatchResult } from '@/features/snake/use-match-result';
 import { useSwipe } from '@/features/snake/use-swipe';
 
 // Route "/match": the user against the computer. Like game.tsx, it only wires
@@ -37,6 +39,7 @@ export default function MatchScreen() {
   const [rival] = useState(() => rivalSkin(skin.color, settings.level));
 
   const sounds = useGameSounds({ muted });
+  const { playResult, stopResult } = useResultSounds({ muted });
   const { match, turn, changeSpeed, pause, resume, restart } = useMatch(
     settings,
     ({ player, type }) => {
@@ -47,6 +50,7 @@ export default function MatchScreen() {
   const { status, players, result } = match;
   const speed = speedNumber(players.user.tickMs);
 
+  useMatchResult({ result, onPlay: playResult, onStop: stopResult });
   useGameMusic({ status, speedProgress: (speed - 1) / (MAX_SPEED - 1), muted });
   useKeyboard({
     status,
@@ -71,6 +75,7 @@ export default function MatchScreen() {
       hint={`Your snake is ${SNAKE_COLORS[skin.color].label.toLowerCase()}. Eat more red dots than the computer.`}
       title={result ? TITLES[result.winner] : ''}
       note={result ? describeEnd(result) : undefined}
+      message={result?.winner === 'computer' ? 'Better luck next time!' : undefined}
       stats={[
         { label: 'YOU', value: players.user.score },
         { label: 'COMPUTER', value: players.computer.score },
@@ -140,6 +145,8 @@ export default function MatchScreen() {
         </View>
         {!isWide && speedControl}
       </View>
+
+      {result?.winner === 'user' && <PartyPoppers />}
     </SafeAreaView>
   );
 }
