@@ -1,20 +1,11 @@
-import Constants from 'expo-constants';
+/**
+ * The room server on the internet, also used in development, so nothing extra has
+ * to run. Null hides group play everywhere.
+ */
+const LIVE_URL: string | null = 'wss://snake-rush-rooms.pages.dev';
 
 /**
- * The room server on the internet. Null until it is deployed: the released app
- * and website then don't show group play at all.
+ * To work on the server itself, start the app with EXPO_PUBLIC_ROOMS_URL set to a
+ * local one, such as ws://localhost:8787.
  */
-const LIVE_URL: string | null = null;
-
-/** Where `npm run dev` in server/ listens. */
-const DEV_PORT = 8787;
-
-/** Where the room server is, or null if there is none. */
-export const ROOMS_URL = process.env.EXPO_PUBLIC_ROOMS_URL ?? LIVE_URL ?? getDevUrl();
-
-/** In development the server runs on the computer that also serves the app. */
-function getDevUrl(): string | null {
-  if (!__DEV__) return null;
-  const host = Constants.expoConfig?.hostUri?.split(':')[0] ?? 'localhost';
-  return `ws://${host}:${DEV_PORT}`;
-}
+export const ROOMS_URL = process.env.EXPO_PUBLIC_ROOMS_URL ?? LIVE_URL;

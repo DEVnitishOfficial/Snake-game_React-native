@@ -161,6 +161,13 @@ describe('the host', () => {
     expect(phones[1].view).toMatchObject({ settings, phase: 'countdown' });
   });
 
+  it('can change two settings without waiting for an answer in between', () => {
+    const { phones } = roomOf('Asha', 'Ravi');
+    phones[0].say({ type: 'settings', durationMs: 600_000 });
+    phones[0].say({ type: 'settings', tickMs: 125 });
+    expect(phones[1].view.settings).toEqual({ durationMs: 600_000, tickMs: 125 });
+  });
+
   it('cannot start alone, or change the settings of a running game', () => {
     const { world, phones } = roomOf('Asha');
     phones[0].say({ type: 'start' });

@@ -233,7 +233,10 @@ export class Room {
         break;
       case 'settings':
         if (!isHost || !isWaiting) break;
-        this.settings = { durationMs: message.durationMs, tickMs: message.tickMs };
+        this.settings = {
+          durationMs: message.durationMs ?? this.settings.durationMs,
+          tickMs: message.tickMs ?? this.settings.tickMs,
+        };
         this.lastActiveAt = now;
         this.sendRoom();
         break;

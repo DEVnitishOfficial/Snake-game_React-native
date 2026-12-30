@@ -55,9 +55,10 @@ This project was started with Claude Code on another laptop. Read this file firs
   The website must work with touch (phones, tablets, touch laptops), mouse and keyboard.
 - **Keep `react-dom`** (pinned by Expo). Removing it caused npm `ERESOLVE` errors when the
   lint tooling was installed.
-- **No ads, no analytics, no data collection, no internet use.** The Play Data safety form
-  says "No data collected". Any change to this must also update that form and
-  `docs/privacy-policy.html`.
+- **No ads, no analytics, no stored data.** Only group play uses the internet: it sends the
+  player's name and moves to our Cloudflare server, which keeps them in memory until the room
+  closes (the user approved this in December 2026). Any other change must also update the Play
+  Data safety form and both copies of the privacy policy (`docs/` and the main folder).
 - **The package name `com.devnitish.snakerush` is permanent.**
 - **EAS:** `appVersionSource: "remote"`, and the production profile uses
   `autoIncrement`. For a new release, bump only `version` in `app.json`.

@@ -1,4 +1,5 @@
-// Runs the real server on this computer and plays over real connections.
+// Runs the real server on this computer and plays over real connections. With
+// ROOMS_URL=wss://... it plays on that server instead, such as the live one.
 // room.test.ts covers the rules; this checks the Cloudflare side works.
 
 import assert from 'node:assert/strict';
@@ -10,6 +11,8 @@ let worker;
 let baseUrl;
 
 before(async () => {
+  baseUrl = process.env.ROOMS_URL;
+  if (baseUrl) return;
   worker = await startWorker({
     config: 'wrangler.jsonc',
     dev: { server: { port: 0 }, inspector: false, logLevel: 'error' },

@@ -95,6 +95,16 @@ First release of Snake Rush! Swipe to steer, eat to grow, and chase your best sc
 | Health | No |
 | News | No |
 
+### Changes for the version with group play
+
+Submit these **together with** the first version that has "With friends", not before.
+
+| Form | New answer |
+|---|---|
+| Data safety | "Does your app collect or share…?" → **Yes**. Data type: **Personal info → Name**. Collected, not shared; processed ephemerally; optional; purpose: App functionality. Encrypted in transit: Yes |
+| Content rating (IARC) | Fill it in again and answer **Yes** to users interacting: players see each other's names |
+| Listing text | Replace "no internet needed" and "No personal data collected" |
+
 ## Release steps
 
 ```bash
