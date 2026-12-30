@@ -26,14 +26,23 @@ export const OUT_TEXTS: Record<OutReason, string> = {
   left: 'Left the game',
 };
 
-/** What happened to someone, for one player, for several, and for "you". */
-const OUT_NEWS: Record<OutReason, { one: string; many: string; you: string }> = {
+/** What happened, to one player or several, and the same when "you" are among them. */
+const OUT_NEWS: Record<
+  OutReason,
+  { one: string; many: string; you: string; youAndOthers: string }
+> = {
   bitSelf: {
     one: 'bit their own tail',
     many: 'bit their own tails',
     you: 'bit your own tail',
+    youAndOthers: 'bit your own tails',
   },
-  left: { one: 'left the game', many: 'left the game', you: 'left the game' },
+  left: {
+    one: 'left the game',
+    many: 'left the game',
+    you: 'left the game',
+    youAndOthers: 'left the game',
+  },
 };
 
 /** "Ravi bit their own tail". Players who went out together, in the same way, share a line. */
@@ -57,7 +66,10 @@ export function describeOuts(
     const shown =
       names.length > 3 ? [...names.slice(0, 2), `${names.length - 2} others`] : names;
     const news = OUT_NEWS[reason];
-    const text = names.length > 1 ? news.many : isMe ? news.you : news.one;
+    const isSeveral = names.length > 1;
+    const text = isMe
+      ? news[isSeveral ? 'youAndOthers' : 'you']
+      : news[isSeveral ? 'many' : 'one'];
     return `${listNames(shown)} ${text}`;
   });
 }

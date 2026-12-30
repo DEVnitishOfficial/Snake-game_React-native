@@ -3,9 +3,9 @@
 What has been done, where we are now, and every step left to get Snake Rush live on Google
 Play.
 
-> **Last updated:** 2026-12-29
+> **Last updated:** 2026-12-30
 > **Current position:** Step 7 of 8, *Closed test*, running with version 1.0.0. Meanwhile,
-> [version 1.1.0](#-version-110-next-update) is being prepared.
+> [version 1.2.0](#-version-120-next-update) is being prepared.
 
 The store listing text, the Play Console form answers and the graphics are in
 [`README.md`](README.md) in this folder. This file is the **journey and status**.
@@ -38,8 +38,9 @@ The store listing text, the Play Console form answers and the graphics are in
 | EAS project ID | `db54ba3d-9d61-4e89-bf93-37228aa7b933` (in `app.json`) |
 | Privacy policy URL | https://devnitishofficial.github.io/Snake-game_React-native/privacy-policy.html |
 | Version in the closed test | `1.0.0` (code 2) |
-| Next version | `1.1.0` (`version` in `app.json`), not built yet |
+| Next version | `1.2.0` (`version` in `app.json`), not built yet |
 | Website | Netlify, updated by every merge to `main`. Separate from the Play Store |
+| Room server | `wss://snake-rush-rooms.pages.dev`, on Cloudflare's free plan |
 | Last version code used | **2**, so the next production build gets 3 automatically |
 | Test build (APK, code 1) | https://expo.dev/accounts/devnitishofficial/projects/snake-rush/builds/28ef55d3-2fe2-4845-b0b2-20f49fad9b77 |
 | Store build (AAB, code 2) | https://expo.dev/accounts/devnitishofficial/projects/snake-rush/builds/45381f74-6242-4606-abea-5006ad4b3f8c |
@@ -225,23 +226,26 @@ production** is clickable on the Dashboard.
 
 ---
 
-## 🟡 Version 1.1.0 (next update)
+## 🟡 Version 1.2.0 (next update)
 
-**What's new:** You vs Computer, speed control, 10 snakes in 8 colors, and party
-poppers when you win.
+**What's new:** play with friends, open walls, You vs Computer, speed control, 10 snakes in
+8 colors, and party poppers when you win. Version 1.1.0 was never built; its features are
+included here.
 
 | # | Do this | Status |
 |---|---|---|
-| 1 | Play it on a real phone with Expo Go, and take new screenshots | 🟡 **Now** |
-| 2 | Merge PR #12 (all the new features), then `release/1.1.0` | ⬜ |
-| 3 | From `main`, run `npx eas-cli@latest build --platform android --profile production` | ⬜ |
-| 4 | Upload the `.aab` to the closed testing track, with the 1.1.0 release notes from [`README.md`](README.md) | ⬜ |
-| 5 | Update the store listing: text and screenshots | ⬜ |
+| 1 | Play a group game on two real phones, on different internet connections | 🟡 **Now** |
+| 2 | Take new screenshots on the phone: home, My snake, vs computer, with friends, winning | ⬜ |
+| 3 | Merge `release/1.2.0` | ⬜ |
+| 4 | From `main`, run `npx eas-cli@latest build --platform android --profile production` | ⬜ |
+| 5 | Update Data safety, Content rating and the store listing from [`README.md`](README.md) | ⬜ |
+| 6 | Upload the `.aab` to the closed testing track with the 1.2.0 release notes, and send it for review together with step 5 | ⬜ |
+| 7 | When it is approved, update the app from the Play Store and play one group game | ⬜ |
 
-- **Merging is safe for the test.** It updates the website and the privacy policy page. Testers
-  get nothing until a new `.aab` is uploaded.
-- **Data safety form:** no change. The chosen snake is saved only on the device, so the answer
-  stays "No data collected".
+- **Testers get nothing** until step 6. The website already has everything, because every merge
+  to `main` updates it.
+- **The room server is separate from the app.** `npm run deploy` in `server/` updates it. From
+  1.2.0 on, people keep older apps for a while, so the server must keep working with them.
 
 ---
 
