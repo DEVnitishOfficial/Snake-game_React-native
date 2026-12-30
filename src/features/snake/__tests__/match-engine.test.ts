@@ -36,8 +36,6 @@ function playing({ user, computer, ...rest }: Setup = {}): MatchState {
   };
 }
 
-const atWall = { snake: [{ x: GRID_SIZE - 1, y: 3 }], direction: 'right' as Direction };
-
 /** Its next move, to the right, lands on its own body. */
 const aboutToBite = {
   snake: [
@@ -87,6 +85,19 @@ describe('moving', () => {
     const { state } = advanceMatch(queueMatchTurn(playing(), 'user', 'down'), 100);
     expect(state.players.user.direction).toBe('down');
     expect(state.players.computer.direction).toBe('left');
+  });
+
+  it('lets both snakes go through walls', () => {
+    const { state } = advanceMatch(
+      playing({
+        user: { snake: [{ x: GRID_SIZE - 1, y: 3 }], direction: 'right' },
+        computer: { snake: [{ x: 3, y: 0 }], direction: 'up' },
+      }),
+      100,
+    );
+    expect(state.status).toBe('playing');
+    expect(state.players.user.snake).toEqual([{ x: 0, y: 3 }]);
+    expect(state.players.computer.snake).toEqual([{ x: 3, y: GRID_SIZE - 1 }]);
   });
 
   it('lets the snakes overlap', () => {
@@ -166,13 +177,13 @@ describe('winning', () => {
     expect(events).toEqual([{ player: 'user', type: 'crashed' }]);
   });
 
-  it('goes to the user when the computer hits a wall', () => {
-    const { state } = advanceMatch(playing({ computer: atWall }), 100);
-    expect(state.result).toEqual({ winner: 'user', reason: 'hitWall' });
+  it('goes to the user when the computer bites itself', () => {
+    const { state } = advanceMatch(playing({ computer: aboutToBite }), 100);
+    expect(state.result).toEqual({ winner: 'user', reason: 'bitSelf' });
   });
 
   it('is a draw when both go out at the same instant', () => {
-    const { state } = advanceMatch(playing({ user: atWall, computer: aboutToBite }), 100);
+    const { state } = advanceMatch(playing({ user: aboutToBite, computer: aboutToBite }), 100);
     expect(state.result?.winner).toBe('draw');
   });
 

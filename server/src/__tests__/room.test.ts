@@ -1,5 +1,9 @@
 import { COUNTDOWN_MS } from '../../../src/features/snake/constants';
-import type { ClientMessage, ServerMessage } from '../../../src/features/snake/group-protocol';
+import {
+  type ClientMessage,
+  DEFAULT_GROUP,
+  type ServerMessage,
+} from '../../../src/features/snake/group-protocol';
 import { DEFAULT_SKIN } from '../../../src/features/snake/skins';
 import {
   IDLE_ROOM_MS,
@@ -93,6 +97,8 @@ function roomOf(...names: string[]) {
 }
 
 const TICK = 180;
+/** Long enough for time to run out. */
+const FULL_GAME = DEFAULT_GROUP.durationMs + TICK;
 
 describe('joining', () => {
   it('shows everyone who is in, with the first player as host', () => {
@@ -134,7 +140,7 @@ describe('joining', () => {
     const { world, phones } = roomOf('Asha', 'Ravi');
     phones[0].say({ type: 'start' });
     expect(world.join('Late').last('error').reason).toBe('started');
-    world.pass(COUNTDOWN_MS + 30 * TICK);
+    world.pass(COUNTDOWN_MS + FULL_GAME);
     expect(phones[0].view.phase).toBe('over');
     expect(world.join('Late').names).toContain('Late');
   });
@@ -205,17 +211,19 @@ describe('a game', () => {
     const { world, phones } = roomOf('Asha', 'Ravi', 'Meera');
     phones[0].say({ type: 'start' });
     world.pass(COUNTDOWN_MS);
-    // Ravi heads for a wall early. Asha turns away from hers, Meera does not.
-    phones[1].say({ type: 'turn', direction: 'down' });
-    world.pass(8 * TICK);
-    phones[0].say({ type: 'turn', direction: 'down' });
-    world.pass(20 * TICK);
+    // Ravi eats the two foods in the top left corner, then curls into his own body.
+    const route = [['up', 14], ['left', 16], ['down', 1], ['right', 1], ['up', 1]] as const;
+    for (const [direction, ticks] of route) {
+      phones[1].say({ type: 'turn', direction });
+      world.pass(ticks * TICK);
+    }
+    const ravi = { type: 'out', playerId: 'p2', reason: 'bitSelf' };
+    for (const phone of phones) expect(phone.outs).toEqual([ravi]);
+    expect(phones[0].view.phase).toBe('playing');
 
-    for (const phone of phones) {
-      expect(phone.outs).toEqual([
-        { type: 'out', playerId: 'p2', reason: 'hitWall' },
-        { type: 'out', playerId: 'p3', reason: 'hitWall' },
-      ]);
+    phones[2].say({ type: 'leave' });
+    for (const phone of phones.slice(0, 2)) {
+      expect(phone.outs).toEqual([ravi, { type: 'out', playerId: 'p3', reason: 'left' }]);
       expect(phone.last('game').game.result?.winners).toEqual(['p1']);
       expect(phone.view.phase).toBe('over');
     }
@@ -224,7 +232,7 @@ describe('a game', () => {
   it('can be played again with the same friends', () => {
     const { world, phones } = roomOf('Asha', 'Ravi');
     phones[0].say({ type: 'start' });
-    world.pass(COUNTDOWN_MS + 30 * TICK);
+    world.pass(COUNTDOWN_MS + FULL_GAME);
     phones[0].say({ type: 'start' });
     expect(phones[1].view.phase).toBe('countdown');
     expect(phones[1].last('game').game.result).toBeNull();
@@ -238,7 +246,7 @@ describe('a game', () => {
     expect(phones[0].outs).toEqual([{ type: 'out', playerId: 'p3', reason: 'left' }]);
     expect(phones[0].view.members[2]).toMatchObject({ name: 'Meera', left: true });
 
-    world.pass(30 * TICK);
+    world.pass(FULL_GAME);
     phones[0].say({ type: 'start' });
     expect(phones[0].names).toEqual(['Asha', 'Ravi']);
   });

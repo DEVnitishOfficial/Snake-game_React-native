@@ -87,7 +87,7 @@ export default function FriendsScreen() {
       backLabel="Menu"
       onBack={goToMenu}
       title="Play with friends"
-      description="2 to 8 players, each on their own screen. The last snake alive wins."
+      description="2 to 8 players, each on their own screen. Go through walls, but don't bite yourself. The last snake alive wins, or the best score when time runs out."
     >
       <View style={styles.form}>
         <TextField

@@ -24,7 +24,7 @@ export type MovingSnake = {
   queuedTurns: Direction[];
 };
 
-export type MoveOutcome = 'moved' | 'ate' | 'hitWall' | 'bitSelf';
+export type MoveOutcome = 'moved' | 'ate' | 'bitSelf';
 
 export type GameState = MovingSnake & {
   food: Point;
@@ -56,14 +56,13 @@ export const OPPOSITE: Record<Direction, Direction> = {
 /** Two queued turns lets quick "up then left" swipes both register. */
 const MAX_QUEUED_TURNS = 2;
 
+/** The next cell. There are no walls: leaving on one side comes in on the opposite one. */
 export const stepFrom = (p: Point, direction: Direction): Point => ({
-  x: p.x + STEP[direction].x,
-  y: p.y + STEP[direction].y,
+  x: (p.x + STEP[direction].x + GRID_SIZE) % GRID_SIZE,
+  y: (p.y + STEP[direction].y + GRID_SIZE) % GRID_SIZE,
 });
 
 export const samePoint = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
-
-export const isOutside = (p: Point) => p.x < 0 || p.y < 0 || p.x >= GRID_SIZE || p.y >= GRID_SIZE;
 
 /** A fresh game: short snake in the middle-left, facing right. */
 export function createGame(random: Random = Math.random): GameState {
@@ -129,12 +128,9 @@ export function moveSnake(
   // The tail moves out of the way, unless the snake is growing.
   const body = ate && snake.length < maxLength ? snake : snake.slice(0, -1);
 
-  const crash = isOutside(newHead)
-    ? 'hitWall'
-    : body.some((p) => samePoint(p, newHead))
-      ? 'bitSelf'
-      : null;
-  if (crash) return { snake, direction, queuedTurns: [], outcome: crash };
+  if (body.some((p) => samePoint(p, newHead))) {
+    return { snake, direction, queuedTurns: [], outcome: 'bitSelf' };
+  }
 
   return { snake: [newHead, ...body], direction, queuedTurns, outcome: ate ? 'ate' : 'moved' };
 }
@@ -148,7 +144,7 @@ export function tick(
 
   const { outcome, ...moved } = moveSnake(state, state.food);
 
-  if (outcome === 'hitWall' || outcome === 'bitSelf') {
+  if (outcome === 'bitSelf') {
     return { state: { ...state, ...moved, status: 'over' }, event: 'crashed' };
   }
   if (outcome === 'moved') {

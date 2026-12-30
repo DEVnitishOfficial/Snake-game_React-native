@@ -357,7 +357,7 @@ export class Room {
     return this.members.filter(({ left }) => !left);
   }
 
-  /** A second "Ravi" becomes "Ravi 2", so "Ravi hit the wall" is never unclear. */
+  /** A second "Ravi" becomes "Ravi 2", so "Ravi left the game" is never unclear. */
   private uniqueName(name: string): string {
     const taken = new Set(this.members.map((member) => member.name.toLowerCase()));
     let unique = name;

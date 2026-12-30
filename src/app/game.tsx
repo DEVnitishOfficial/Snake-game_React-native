@@ -72,7 +72,7 @@ export default function GameScreen() {
     <GameOverlay
       status={game.status}
       isShort={isShort}
-      hint="Eat the red dots. Avoid walls and yourself."
+      hint="Eat the red dots. Go through walls, but don't bite yourself."
       title="Game over"
       badge={isNewBest ? 'NEW BEST!' : undefined}
       stats={[

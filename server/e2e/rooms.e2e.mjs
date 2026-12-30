@@ -78,26 +78,30 @@ async function openRoom(...names) {
 }
 
 describe('rooms', { concurrency: true }, () => {
-  it('lets 8 friends play until one wins, at a steady speed', async () => {
+  it('lets 8 friends play until time runs out, at a steady speed', async () => {
     const players = await openRoom(...'ABCDEFGH');
     const ninth = await Player.join('I', players[0].room.code);
     await ninth.until((p) => p.last('error')?.reason === 'full');
 
-    players[0].say({ type: 'settings', durationMs: 60_000, tickMs: 125 });
+    players[0].say({ type: 'settings', durationMs: 30_000, tickMs: 125 });
     players[0].say({ type: 'start' });
     await players[7].until((p) => p.room.phase === 'playing');
-    // Everyone goes straight into a wall, except the host who turns.
     await wait(1000);
     players[0].say({ type: 'turn', direction: 'down' });
-    for (const player of players) await player.until((p) => p.room.phase === 'over', 10_000);
+    // The others go straight on, through the walls. One gives up.
+    const quitter = players.splice(6, 1)[0];
+    quitter.say({ type: 'leave' });
+    for (const player of players) await player.until((p) => p.room.phase === 'over', 40_000);
 
+    const { winners } = players[0].last('game').game.result;
+    assert.ok(winners.length > 0);
     for (const player of players) {
       const outs = player.inbox.flatMap((m) => m.events ?? []).filter((e) => e.type === 'out');
-      assert.equal(outs.length, 7);
-      assert.deepEqual(player.last('game').game.result.winners, ['p1']);
+      assert.deepEqual(outs, [{ type: 'out', playerId: 'p7', reason: 'left' }]);
+      assert.deepEqual(player.last('game').game.result.winners, winners);
     }
 
-    const { inbox, arrivals } = players[7];
+    const { inbox, arrivals } = players.at(-1);
     const times = arrivals.filter((_, i) => inbox[i].type === 'game').slice(1);
     const gaps = times.slice(1).map((time, i) => time - times[i]);
     const average = gaps.reduce((sum, gap) => sum + gap, 0) / gaps.length;

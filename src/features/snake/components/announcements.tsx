@@ -21,7 +21,7 @@ const SHOW_BRIEFLY_MS = 1500;
 /** From this height, two lines fit above the board. Otherwise one. */
 const TALL_SCREEN = 800;
 
-/** "Ravi hit the wall", for everyone to see, for a few seconds. */
+/** "Ravi bit their own tail", for everyone to see, for a few seconds. */
 export function Announcements({ members, myId, subscribeEvents, idleText }: Props) {
   const maxLines = useWindowDimensions().height < TALL_SCREEN ? 1 : 2;
   const [lines, setLines] = useState<{ id: number; text: string }[]>([]);

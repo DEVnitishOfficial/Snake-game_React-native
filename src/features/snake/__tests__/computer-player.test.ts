@@ -29,37 +29,43 @@ describe.each(LEVELS)('%s computer', (level) => {
     expect(steer(snake, { x: 5, y: 9 })).toBe('down');
   });
 
-  it('turns away from a wall', () => {
-    const corner = mover([{ x: 19, y: 0 }, { x: 18, y: 0 }], 'right');
-    expect(steer(corner, { x: 0, y: 19 })).toBe('down');
+  it('takes the short way through a wall', () => {
+    const snake = mover([{ x: 18, y: 5 }, { x: 18, y: 6 }], 'up');
+    expect(steer(snake, { x: 1, y: 5 })).toBe('right');
   });
 
   it('keeps going when every move is a crash', () => {
     const boxedIn = mover(
       [
-        { x: 0, y: 0 },
-        { x: 0, y: 1 },
-        { x: 1, y: 1 },
-        { x: 1, y: 0 },
-        { x: 2, y: 0 },
+        { x: 5, y: 5 },
+        { x: 5, y: 6 },
+        { x: 4, y: 6 },
+        { x: 4, y: 5 },
+        { x: 4, y: 4 },
+        { x: 5, y: 4 },
+        { x: 6, y: 4 },
+        { x: 6, y: 5 },
+        { x: 7, y: 5 },
       ],
       'up',
     );
-    expect(steer(boxedIn, { x: 9, y: 9 })).toBe('up');
+    expect(steer(boxedIn, { x: 12, y: 12 })).toBe('up');
   });
 
   it('does not take food that would trap it', () => {
-    // The food sits in a corner pocket, closed in by the snake's own body.
+    // The food sits in a pocket at (5, 5), closed in by the snake's own body.
     const body = [
-      { x: 1, y: 0 },
-      { x: 1, y: 1 },
-      { x: 0, y: 1 },
-      { x: 0, y: 2 },
-      { x: 1, y: 2 },
-      { x: 2, y: 2 },
-      { x: 3, y: 2 },
+      { x: 6, y: 5 },
+      { x: 6, y: 6 },
+      { x: 5, y: 6 },
+      { x: 4, y: 6 },
+      { x: 4, y: 5 },
+      { x: 4, y: 4 },
+      { x: 5, y: 4 },
+      { x: 5, y: 3 },
+      { x: 5, y: 2 },
     ];
-    expect(steer(mover(body, 'up'), { x: 0, y: 0 })).toBe('right');
+    expect(steer(mover(body, 'up'), { x: 5, y: 5 })).not.toBe('left');
   });
 });
 

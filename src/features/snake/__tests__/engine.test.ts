@@ -55,10 +55,27 @@ describe('classic game', () => {
     expect(state.food).toEqual({ x: 0, y: 0 });
   });
 
-  it('ends at the wall', () => {
-    const { state, event } = tick(playing({ snake: [{ x: GRID_SIZE - 1, y: 3 }] }));
-    expect(event).toBe('crashed');
-    expect(state.status).toBe('over');
+  const last = GRID_SIZE - 1;
+  it.each([
+    ['right', { x: last, y: 3 }, { x: 0, y: 3 }],
+    ['left', { x: 0, y: 3 }, { x: last, y: 3 }],
+    ['up', { x: 3, y: 0 }, { x: 3, y: last }],
+    ['down', { x: 3, y: last }, { x: 3, y: 0 }],
+  ] as const)('goes through the %s wall and comes in on the opposite side', (direction, from, to) => {
+    const { state, event } = tick(playing({ snake: [from], direction }));
+    expect(event).toBe('moved');
+    expect(state.snake).toEqual([to]);
+  });
+
+  it('can eat and bite itself across the edge', () => {
+    const snake = [{ x: last, y: 3 }, { x: last - 1, y: 3 }];
+    expect(tick(playing({ snake, food: { x: 0, y: 3 } })).event).toBe('ate');
+
+    // As long as the row, plus one: straight on is its own body.
+    const wrapped = Array.from({ length: GRID_SIZE + 1 }, (_, i) =>
+      i < GRID_SIZE ? { x: last - i, y: 3 } : { x: 0, y: 4 },
+    );
+    expect(tick(playing({ snake: wrapped })).event).toBe('crashed');
   });
 
   const curled = [

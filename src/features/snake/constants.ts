@@ -44,7 +44,7 @@ export const MAX_MATCH_SNAKE_LENGTH = 40;
 
 /**
  * How strong the computer player is. Tuned by simulating matches: alone on the
- * board it eats about 12 (easy), 23 (medium) or 40 (hard) foods a minute.
+ * board it eats about 18 (easy), 33 (medium) or 55 (hard) foods a minute.
  * Easy sometimes traps itself in a long match, medium rarely, hard almost never.
  */
 export const DIFFICULTIES = {

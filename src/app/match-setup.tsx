@@ -25,7 +25,7 @@ export default function MatchSetupScreen() {
       backLabel="Menu"
       onBack={goToMenu}
       title="You vs Computer"
-      description="Eat more than the computer before time runs out. Hit a wall or bite yourself and you lose. The snakes can cross each other."
+      description="Eat more than the computer before time runs out. Bite yourself and you lose. You can go through walls and the other snake."
       footer={<PrimaryButton label="START" onPress={start} />}
     >
       <OptionGroup

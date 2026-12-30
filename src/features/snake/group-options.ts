@@ -22,14 +22,12 @@ export function inviteText(code: string, website: string): string {
 }
 
 export const OUT_TEXTS: Record<OutReason, string> = {
-  hitWall: 'Hit a wall',
   bitSelf: 'Bit their own tail',
   left: 'Left the game',
 };
 
 /** What happened to someone, for one player, for several, and for "you". */
 const OUT_NEWS: Record<OutReason, { one: string; many: string; you: string }> = {
-  hitWall: { one: 'hit the wall', many: 'hit the wall', you: 'hit the wall' },
   bitSelf: {
     one: 'bit their own tail',
     many: 'bit their own tails',
@@ -38,7 +36,7 @@ const OUT_NEWS: Record<OutReason, { one: string; many: string; you: string }> = 
   left: { one: 'left the game', many: 'left the game', you: 'left the game' },
 };
 
-/** "Ravi hit the wall". Players who went out together, in the same way, share a line. */
+/** "Ravi bit their own tail". Players who went out together, in the same way, share a line. */
 export function describeOuts(
   events: GroupEvent[],
   members: RoomMember[],

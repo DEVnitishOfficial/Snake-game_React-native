@@ -257,8 +257,9 @@ The code is split into layers. Each layer has one job and only talks to the laye
 
 ### One game tick (every 70–170 ms)
 
-1. Take the next queued turn (if any) and move the head one cell.
-2. Hit a wall or itself? → **game over**.
+1. Take the next queued turn (if any) and move the head one cell. Past the edge, it comes in
+   on the opposite side.
+2. Bit itself? → **game over**.
 3. Landed on food? → add the new head and **keep the tail** (the snake grows), score +1,
    place new food on a random empty cell.
 4. Otherwise → add the new head and **drop the tail** (the snake moves).
@@ -327,12 +328,13 @@ Music volume (`0.35`) and its maximum tempo (`1.5×`) are at the top of
 | Decision | Why |
 |---|---|
 | **Snake drawn with plain `View`s** | A 20 × 20 board has at most 400 cells, which plain views handle easily. Graphics libraries such as Skia are for much heavier scenes. |
+| **No walls, in every mode** | Leaving the board on one side comes in on the opposite one, so only biting yourself puts you out and high speeds stay playable. One function (`stepFrom` in `engine.ts`) decides this for all modes, the computer player and the room server. |
 | **Matches advance by elapsed time, not a shared tick** | Each snake has its own speed. The rules work out every move in the time that passed, so a slow phone and a fast one get the same match. |
 | **The computer finds food with a breadth-first search** | It always finds a shortest route, is easy to test, runs on the device and needs no internet. Harder levels move faster, wander less, and forget less often to check for a way out. |
 | **Snakes stop growing at 40 cells in a match** | Two snakes growing for up to 60 minutes would fill the board. The score keeps counting. |
 | **Changing speed keeps a half-finished wait half finished** | Restarting the wait on every tap would freeze the snake while someone taps quickly. |
 | **Group games use one shared tick** | The host picks one speed for everyone, so the room server only has to send the board once per move. |
-| **A disconnected snake waits, for 10 seconds in total** | Left moving, it would usually hit a wall within seconds, before its player could return. Adding the time up stops anyone from pausing on purpose again and again. |
+| **A disconnected snake waits, for 10 seconds in total** | Left moving straight on, a snake longer than the board is wide would bite itself before its player could return. Adding the time up stops anyone from pausing on purpose again and again. |
 | **The server decides everything** | Apps send only turns and draw what comes back. Nobody can cheat, and every screen shows the same game. |
 | **Snakes stop growing sooner in big groups** | 8 snakes of 40 cells would cover most of the board and be slow on older phones, so all snakes together get 160 cells. |
 | **The celebration lives above the screens** | The board changes to the results after a moment. Inside either one, the confetti and the winning sound would be cut off. |

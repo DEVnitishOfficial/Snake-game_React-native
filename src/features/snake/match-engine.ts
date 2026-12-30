@@ -9,7 +9,6 @@ import {
   addTurn,
   type Direction,
   type GameStatus,
-  type MoveOutcome,
   type MovingSnake,
   moveSnake,
   placeFood,
@@ -30,8 +29,8 @@ export type MatchPlayer = MovingSnake & {
 
 export type MatchResult = {
   winner: PlayerId | 'draw';
-  /** Time ran out, or a snake went out by hitting a wall or biting itself. */
-  reason: 'time' | 'hitWall' | 'bitSelf';
+  /** Time ran out, or a snake went out by biting itself. */
+  reason: 'time' | 'bitSelf';
 };
 
 export type MatchState = {
@@ -166,7 +165,7 @@ function moveDueSnakes(
   { steerComputer, random }: AdvanceOptions,
 ): MatchState {
   const players = { ...state.players };
-  const out: { id: PlayerId; reason: 'hitWall' | 'bitSelf' }[] = [];
+  const out: PlayerId[] = [];
   let foodEaten = false;
 
   for (const id of PLAYER_IDS) {
@@ -188,8 +187,8 @@ function moveDueSnakes(
     if (ate) {
       foodEaten = true;
       events.push({ player: id, type: 'ate' });
-    } else if (isCrash(outcome)) {
-      out.push({ id, reason: outcome });
+    } else if (outcome === 'bitSelf') {
+      out.push(id);
       events.push({ player: id, type: 'crashed' });
     }
   }
@@ -202,13 +201,8 @@ function moveDueSnakes(
   const next: MatchState = { ...state, players, food };
   if (out.length === 0) return next;
 
-  const [loser] = out;
-  const winner = out.length > 1 ? 'draw' : loser.id === 'user' ? 'computer' : 'user';
-  return { ...next, status: 'over', result: { winner, reason: loser.reason } };
-}
-
-function isCrash(outcome: MoveOutcome): outcome is 'hitWall' | 'bitSelf' {
-  return outcome === 'hitWall' || outcome === 'bitSelf';
+  const winner = out.length > 1 ? 'draw' : out[0] === 'user' ? 'computer' : 'user';
+  return { ...next, status: 'over', result: { winner, reason: 'bitSelf' } };
 }
 
 function finishOnTime(state: MatchState): MatchState {
