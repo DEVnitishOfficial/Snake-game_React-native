@@ -8,6 +8,7 @@ import {
   GRID_SIZE,
   INITIAL_SNAKE_LENGTH,
   MAX_AWAY_MS,
+  MAX_GROUP_CELLS,
   MAX_GROUP_PLAYERS,
   MAX_MATCH_SNAKE_LENGTH,
   MIN_GROUP_PLAYERS,
@@ -87,6 +88,11 @@ export function createGroupGame(
   };
 }
 
+/** Counts everyone who started, so nobody's limit changes during a game. */
+export function maxGroupSnakeLength(playerCount: number): number {
+  return Math.min(MAX_MATCH_SNAKE_LENGTH, Math.floor(MAX_GROUP_CELLS / playerCount));
+}
+
 function createPlayer(id: string, index: number): GroupPlayer {
   const last = GRID_SIZE - 1;
   const onLeft = index % 2 === 0;
@@ -144,6 +150,7 @@ export function tickGroup(state: GroupState, random: Random = Math.random): Step
   const tick = state.tick + 1;
   const events: GroupEvent[] = [];
   const eaten = new Set<Point>();
+  const maxLength = maxGroupSnakeLength(state.players.length);
 
   const players = state.players.map((player): GroupPlayer => {
     if (player.out) return player;
@@ -157,7 +164,7 @@ export function tickGroup(state: GroupState, random: Random = Math.random): Step
 
     const newHead = stepFrom(player.snake[0], player.queuedTurns[0] ?? player.direction);
     const food = state.foods.find((p) => samePoint(p, newHead)) ?? null;
-    const { outcome, ...moved } = moveSnake(player, food, MAX_MATCH_SNAKE_LENGTH);
+    const { outcome, ...moved } = moveSnake(player, food, maxLength);
 
     if (outcome === 'hitWall' || outcome === 'bitSelf') {
       events.push({ type: 'out', playerId: player.id, reason: outcome });

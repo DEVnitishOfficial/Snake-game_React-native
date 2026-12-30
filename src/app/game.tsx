@@ -102,7 +102,7 @@ export default function GameScreen() {
       {/* Swipe anywhere in this area to steer. */}
       <GestureDetector gesture={swipe}>
         <View style={styles.playArea}>
-          <Board food={game.food} snakes={[{ points: game.snake, skin }]}>
+          <Board foods={[game.food]} snakes={[{ points: game.snake, skin }]}>
             {!isShort && overlay}
           </Board>
           {/* Short screens: spread the card over the whole play area instead. */}

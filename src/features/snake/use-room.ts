@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
 import type { ClientMessage } from './group-protocol';
@@ -29,9 +29,12 @@ export function useRoom(options: Options) {
     };
   }, [client]);
 
+  const send = useCallback((message: ClientMessage) => client.send(message), [client]);
+
   return {
     ...state,
-    send: (message: ClientMessage) => client.send(message),
+    send,
     retry: () => client.open(),
+    subscribeEvents: client.subscribeEvents,
   };
 }

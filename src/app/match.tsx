@@ -106,7 +106,7 @@ export default function MatchScreen() {
       <GestureDetector gesture={swipe}>
         <View style={styles.playArea}>
           <Board
-            food={match.food}
+            foods={[match.food]}
             snakes={[
               // Drawn first, so the user's snake stays visible where they cross.
               { points: players.computer.snake, skin: rival },

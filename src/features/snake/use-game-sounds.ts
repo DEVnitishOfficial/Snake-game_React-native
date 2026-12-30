@@ -7,6 +7,7 @@ import { useAudioUnlock } from './use-audio-unlock';
 
 const EAT_SOUND = require('../../../assets/sounds/eat.wav');
 const CRASH_SOUND = require('../../../assets/sounds/crash.wav');
+const OUT_SOUND = require('../../../assets/sounds/out.wav');
 const WIN_SOUND = require('../../../assets/sounds/win.wav');
 const DRAW_SOUND = require('../../../assets/sounds/draw.wav');
 const LOSE_SOUND = require('../../../assets/sounds/lose.wav');
@@ -34,6 +35,16 @@ export function useGameSounds({ muted }: { muted: boolean }) {
   }, [crashPlayer, muted]);
 
   return { playEat, playCrash };
+}
+
+/** Someone else went out of a group game. My own end has the crash sound. */
+export function useOutSound({ muted }: { muted: boolean }) {
+  const player = useAudioPlayer(OUT_SOUND);
+  useAudioUnlock(player, false);
+
+  return useCallback(() => {
+    if (!muted) playFromStart(player);
+  }, [player, muted]);
 }
 
 /** How a match ended: a celebration, a shrug or a sad trombone. */

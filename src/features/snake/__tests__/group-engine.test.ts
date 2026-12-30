@@ -3,7 +3,6 @@ import {
   GROUP_SPEEDS_MS,
   MAX_AWAY_MS,
   MAX_GROUP_PLAYERS,
-  MAX_MATCH_SNAKE_LENGTH,
 } from '../constants';
 import { type Direction, DIRECTIONS, isOutside, stepFrom } from '../engine';
 import {
@@ -12,6 +11,7 @@ import {
   type GroupState,
   groupWinners,
   leaveGroupGame,
+  maxGroupSnakeLength,
   queueGroupTurn,
   rankGroup,
   setAway,
@@ -148,6 +148,29 @@ describe('playing', () => {
     );
     expect(state.players.map(({ score }) => score)).toEqual([1, 1]);
     expect(state.foods).toHaveLength(1);
+  });
+});
+
+describe('growing', () => {
+  it('stops sooner the more snakes share the board', () => {
+    expect([2, 4, 5, 8].map(maxGroupSnakeLength)).toEqual([40, 40, 32, 20]);
+  });
+
+  it('keeps scoring at the limit', () => {
+    // Folded back and forth over rows 10 and 11, about to eat above it.
+    const snake = Array.from({ length: 20 }, (_, i) => ({
+      x: i < 10 ? i : 19 - i,
+      y: i < 10 ? 10 : 11,
+    }));
+    const state = run(
+      playing(8, {
+        foods: [{ x: 0, y: 9 }],
+        players: { p1: { snake, direction: 'up', score: 30 } },
+      }),
+      1,
+    );
+    expect(player(state, 'p1').score).toBe(31);
+    expect(player(state, 'p1').snake).toHaveLength(20);
   });
 });
 
@@ -289,7 +312,7 @@ it('always ends with a winner and a valid board, over 200 random games', () => {
       for (const { snake } of alive) {
         expect(snake.some(isOutside)).toBe(false);
         expect(new Set(snake.map(({ x, y }) => `${x},${y}`)).size).toBe(snake.length);
-        expect(snake.length).toBeLessThanOrEqual(MAX_MATCH_SNAKE_LENGTH);
+        expect(snake.length).toBeLessThanOrEqual(maxGroupSnakeLength(count));
       }
     }
     expect(outs).toBe(state.players.filter(({ out }) => out).length);

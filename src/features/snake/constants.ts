@@ -75,8 +75,17 @@ export const MAX_GROUP_PLAYERS = 8;
  */
 export const GROUP_SPEEDS_MS = MATCH_SPEEDS_MS.filter((ms) => ms >= 125);
 
+/**
+ * All snakes of a group game together stop growing here: 40 cells each for up to
+ * 4 players, 20 each for 8. More would hide the board and be slow on older phones.
+ */
+export const MAX_GROUP_CELLS = 160;
+
 /** One food on the board for every this many snakes still in, so food stays a race. */
 export const SNAKES_PER_FOOD = 2;
+
+/** "3, 2, 1" before the snakes move. */
+export const COUNTDOWN_MS = 3 * SECOND;
 
 /** How long a player may be disconnected in one game, added up, before going out. */
 export const MAX_AWAY_MS = 10 * SECOND;

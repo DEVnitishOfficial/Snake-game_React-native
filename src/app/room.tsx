@@ -1,23 +1,18 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 
 import { ChoiceScreen } from '@/components/choice-screen';
-import { OptionGroup } from '@/components/option-group';
 import { PrimaryButton } from '@/components/primary-button';
-import { colors, spacing } from '@/constants/theme';
-import { MemberList } from '@/features/snake/components/member-list';
-import { MAX_GROUP_PLAYERS, MIN_GROUP_PLAYERS } from '@/features/snake/constants';
-import {
-  describeSettings,
-  ERROR_TEXTS,
-  GROUP_SPEED_OPTIONS,
-} from '@/features/snake/group-options';
+import { colors } from '@/constants/theme';
+import { GroupEnding } from '@/features/snake/components/group-ending';
+import { GroupMatch } from '@/features/snake/components/group-match';
+import { GroupResults } from '@/features/snake/components/group-results';
+import { WaitingRoom } from '@/features/snake/components/waiting-room';
+import { ERROR_TEXTS } from '@/features/snake/group-options';
 import { parseRoomCode } from '@/features/snake/group-protocol';
-import { DURATION_OPTIONS } from '@/features/snake/match-options';
 import { ROOMS_URL } from '@/features/snake/rooms-url';
-import { shareRoom } from '@/features/snake/share-room';
-import { getPlayerName, getSkin } from '@/features/snake/storage';
+import { getMuted, getPlayerName, getSkin, saveMuted } from '@/features/snake/storage';
 import { useRoom } from '@/features/snake/use-room';
 
 // Route "/room" opens a new room, "/room?code=K7PQ2" joins that one.
@@ -29,7 +24,7 @@ export default function RoomScreen() {
   // Opened from a link, without having entered a name.
   if (!name) return <Redirect href={{ pathname: '/friends', params }} />;
   return (
-    <WaitingRoom
+    <Room
       serverUrl={ROOMS_URL}
       name={name}
       code={parseRoomCode(params.code ?? '') ?? undefined}
@@ -39,15 +34,16 @@ export default function RoomScreen() {
 
 type Props = { serverUrl: string; name: string; code?: string };
 
-function WaitingRoom({ serverUrl, name, code: codeInUrl }: Props) {
+/** Shows the part of the room that fits the moment: waiting, playing or results. */
+function Room({ serverUrl, name, code: codeInUrl }: Props) {
   const [skin] = useState(getSkin);
-  const { status, error, room, myId, send, retry } = useRoom({
+  const [muted, setMuted] = useState(getMuted);
+  const { status, error, room, game, myId, send, retry, subscribeEvents } = useRoom({
     serverUrl,
     name,
     skin,
     code: codeInUrl,
   });
-  const [shareLabel, setShareLabel] = useState(SHARE_LABEL);
 
   // A new room just got its code. In the URL, reloading the page comes back here.
   const code = room?.code;
@@ -55,6 +51,16 @@ function WaitingRoom({ serverUrl, name, code: codeInUrl }: Props) {
     if (code) router.setParams({ code });
   }, [code]);
 
+  const isOver = !!game?.result;
+  const showsResults = useLater(isOver, LAST_LOOK_MS);
+  const [showsRoom, setShowsRoom] = useState(false);
+  // A new game brings everyone back to the board.
+  if (showsRoom && !isOver) setShowsRoom(false);
+
+  const toggleMute = () => {
+    setMuted(!muted);
+    saveMuted(!muted);
+  };
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/friends'));
 
   if (status === 'failed' && error) {
@@ -82,102 +88,59 @@ function WaitingRoom({ serverUrl, name, code: codeInUrl }: Props) {
     );
   }
 
-  const members = room.members.filter(({ left }) => !left);
-  const isHost = room.hostId === myId;
-  const host = members.find(({ id }) => id === room.hostId);
-  const isPlaying = room.phase === 'countdown' || room.phase === 'playing';
-  const canStart =
-    status === 'joined' && members.filter(({ away }) => !away).length >= MIN_GROUP_PLAYERS;
+  const shared = { room, myId, send, isConnected: status === 'joined', onLeave: goBack };
+  // Someone who joined after the game has no part in it.
+  const played = game?.players.some(({ id }) => id === myId);
 
-  const share = async () => {
-    const result = await shareRoom(room.code);
-    if (result === 'copied') setShareLabel('INVITE COPIED');
-    if (result === 'failed') setShareLabel('READ THEM THE CODE');
-    setTimeout(() => setShareLabel(SHARE_LABEL), 2500);
+  const getContent = () => {
+    if (!game || !played || showsRoom) return <WaitingRoom {...shared} />;
+    if (game.result && showsResults) {
+      return (
+        <GroupResults
+          {...shared}
+          game={game}
+          result={game.result}
+          onShowRoom={() => setShowsRoom(true)}
+        />
+      );
+    }
+    return (
+      <GroupMatch
+        {...shared}
+        game={game}
+        subscribeEvents={subscribeEvents}
+        muted={muted}
+        onToggleMute={toggleMute}
+      />
+    );
   };
-
-  const footer = isPlaying ? (
-    <Text style={styles.waiting}>The game is running…</Text>
-  ) : isHost ? (
-    <PrimaryButton
-      label={canStart ? 'START GAME' : 'WAITING FOR FRIENDS'}
-      onPress={() => send({ type: 'start' })}
-      disabled={!canStart}
-    />
-  ) : (
-    <Text style={styles.waiting}>Waiting for {host?.name ?? 'the host'} to start</Text>
-  );
+  const hasWon = !!myId && !!game?.result?.winners.includes(myId);
 
   return (
-    <ChoiceScreen backLabel="Leave" onBack={goBack} title="Room code" footer={footer}>
-      <View style={styles.content}>
-        <Text
-          selectable
-          // Read letter by letter, not as a word.
-          accessibilityLabel={[...room.code].join(' ')}
-          style={styles.code}
-        >
-          {room.code}
-        </Text>
-        <PrimaryButton label={shareLabel} onPress={share} secondary />
-
-        <Text accessibilityLiveRegion="polite" style={styles.count}>
-          {status === 'reconnecting'
-            ? 'Connection lost. Reconnecting…'
-            : `${members.length} of ${MAX_GROUP_PLAYERS} players`}
-        </Text>
-        <MemberList members={members} myId={myId} hostId={room.hostId} />
-
-        {isHost && !isPlaying ? (
-          <>
-            <OptionGroup
-              label="TIME"
-              options={DURATION_OPTIONS}
-              selected={room.settings.durationMs}
-              onSelect={(durationMs) => send({ type: 'settings', ...room.settings, durationMs })}
-            />
-            <OptionGroup
-              label="SPEED"
-              options={GROUP_SPEED_OPTIONS}
-              selected={room.settings.tickMs}
-              onSelect={(tickMs) => send({ type: 'settings', ...room.settings, tickMs })}
-            />
-          </>
-        ) : (
-          <Text style={styles.waiting}>{describeSettings(room.settings)}</Text>
-        )}
-      </View>
-    </ChoiceScreen>
+    <>
+      {getContent()}
+      <GroupEnding
+        outcome={game?.result && played ? (hasWon ? 'won' : 'lost') : null}
+        isTimeUp={game?.remainingMs === 0}
+        muted={muted}
+      />
+    </>
   );
 }
 
-const SHARE_LABEL = 'INVITE FRIENDS';
+/** Time to see how the game ended, and who won, before the results cover it. */
+const LAST_LOOK_MS = 2500;
 
-const styles = StyleSheet.create({
-  content: {
-    alignSelf: 'center',
-    alignItems: 'center',
-    width: '100%',
-    maxWidth: 420,
-    gap: spacing.md,
-  },
-  code: {
-    color: colors.snakeHead,
-    fontSize: 48,
-    fontWeight: '900',
-    letterSpacing: 8,
-    // Letter spacing also follows the last letter. This centers the code again.
-    paddingLeft: 8,
-  },
-  count: {
-    color: colors.textMuted,
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  waiting: {
-    color: colors.textMuted,
-    fontSize: 18,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-});
+/** Follows `value`, but turns true only after a delay. */
+function useLater(value: boolean, delayMs: number): boolean {
+  const [isDue, setIsDue] = useState(false);
+  useEffect(() => {
+    if (!value) return;
+    const timer = setTimeout(() => setIsDue(true), delayMs);
+    return () => {
+      clearTimeout(timer);
+      setIsDue(false);
+    };
+  }, [value, delayMs]);
+  return value && isDue;
+}
