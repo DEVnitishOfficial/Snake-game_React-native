@@ -10,7 +10,6 @@ import {
 import {
   type Direction,
   DIRECTIONS,
-  isOutside,
   type MovingSnake,
   moveSnake,
   OPPOSITE,
@@ -95,7 +94,7 @@ function explore(
     for (const { point, firstStep } of edge) {
       for (const direction of DIRECTIONS) {
         const next = stepFrom(point, direction);
-        if (isOutside(next) || visited.has(key(next))) continue;
+        if (visited.has(key(next))) continue;
         if ((freeAfter.get(key(next)) ?? 0) > moves) continue;
 
         const step = firstStep ?? direction;

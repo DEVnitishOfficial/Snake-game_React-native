@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --ip 0.0.0.0",
-    "deploy": "wrangler deploy",
+    "deploy": "wrangler deploy && wrangler pages deploy --cwd entrance --branch main --commit-dirty=true",
     "typecheck": "tsc --noEmit",
     "test": "node --test e2e/rooms.e2e.mjs"
   },

@@ -26,7 +26,7 @@ import {
 } from './engine';
 
 /** 'left' = quit the game, or was disconnected for too long. */
-export type OutReason = 'hitWall' | 'bitSelf' | 'left';
+export type OutReason = 'bitSelf' | 'left';
 
 export type GroupPlayer = MovingSnake & {
   id: string;
@@ -51,7 +51,7 @@ export type GroupState = {
   status: 'ready' | 'playing' | 'over';
 };
 
-/** Something the app may react to, such as a sound or "Ravi hit the wall". */
+/** Something the app may react to, such as a sound or "Ravi left the game". */
 export type GroupEvent =
   | { type: 'ate'; playerId: string }
   | { type: 'out'; playerId: string; reason: OutReason };
@@ -63,7 +63,7 @@ type Random = () => number;
 
 /**
  * Start rows for the snakes on the left. Each is mirrored for one on the right,
- * so all eight have a row to themselves and the same distance to the wall ahead.
+ * so all eight have a row to themselves.
  */
 const LEFT_START_ROWS = [5, 13, 1, 9];
 
@@ -166,7 +166,7 @@ export function tickGroup(state: GroupState, random: Random = Math.random): Step
     const food = state.foods.find((p) => samePoint(p, newHead)) ?? null;
     const { outcome, ...moved } = moveSnake(player, food, maxLength);
 
-    if (outcome === 'hitWall' || outcome === 'bitSelf') {
+    if (outcome === 'bitSelf') {
       events.push({ type: 'out', playerId: player.id, reason: outcome });
       return putOut({ ...player, ...moved }, outcome, tick);
     }

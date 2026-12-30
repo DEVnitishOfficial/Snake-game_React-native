@@ -72,13 +72,13 @@ export function WaitingRoom({ room, myId, isConnected, send, onLeave }: RoomProp
               label="TIME"
               options={DURATION_OPTIONS}
               selected={room.settings.durationMs}
-              onSelect={(durationMs) => send({ type: 'settings', ...room.settings, durationMs })}
+              onSelect={(durationMs) => send({ type: 'settings', durationMs })}
             />
             <OptionGroup
               label="SPEED"
               options={GROUP_SPEED_OPTIONS}
               selected={room.settings.tickMs}
-              onSelect={(tickMs) => send({ type: 'settings', ...room.settings, tickMs })}
+              onSelect={(tickMs) => send({ type: 'settings', tickMs })}
             />
           </>
         ) : (

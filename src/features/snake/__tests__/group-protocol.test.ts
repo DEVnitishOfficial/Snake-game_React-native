@@ -57,6 +57,13 @@ describe('messages from players', () => {
     });
   });
 
+  it('takes a change of one setting, and drops an invalid one', () => {
+    const durationMs = MATCH_DURATIONS_MS[0];
+    const tickMs = GROUP_SPEEDS_MS[0];
+    expect(parse({ type: 'settings', durationMs })).toEqual({ type: 'settings', durationMs });
+    expect(parse({ type: 'settings', durationMs: 1, tickMs })).toEqual({ type: 'settings', tickMs });
+  });
+
   it('replaces an unknown snake with the default one', () => {
     expect(parse({ type: 'join', name: 'Ravi', skin: { kind: 'dragon', color: 5 } })).toEqual({
       type: 'join',
@@ -76,8 +83,8 @@ describe('messages from players', () => {
       { type: 'cheat' },
       { type: 'join', name: 5 },
       { type: 'turn', direction: 'toString' },
-      { type: 'settings', durationMs: MATCH_DURATIONS_MS[0], tickMs: 1 },
-      { type: 'settings', durationMs: 1, tickMs: GROUP_SPEEDS_MS[0] },
+      { type: 'settings' },
+      { type: 'settings', durationMs: 1, tickMs: 1 },
     ]) {
       expect(parse(bad)).toBeNull();
     }

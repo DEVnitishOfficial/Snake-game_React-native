@@ -26,8 +26,11 @@ export const DEFAULT_GROUP: GroupSettings = { durationMs: 5 * 60_000, tickMs: 18
 export type ClientMessage =
   /** Always first. With the key from an earlier welcome, a player gets their place back. */
   | { type: 'join'; name: string; skin: Skin; key?: string }
-  /** Host only: the settings for the next game. */
-  | ({ type: 'settings' } & GroupSettings)
+  /**
+   * Host only: what to change for the next game. Only the changed part, because
+   * the app may not have heard back yet about the change before it.
+   */
+  | ({ type: 'settings' } & Partial<GroupSettings>)
   /** Host only. */
   | { type: 'start' }
   | { type: 'turn'; direction: Direction }
@@ -138,7 +141,8 @@ export function parseClientMessage(text: string): ClientMessage | null {
     case 'settings': {
       const durationMs = MATCH_DURATIONS_MS.find((ms) => ms === message.durationMs);
       const tickMs = GROUP_SPEEDS_MS.find((ms) => ms === message.tickMs);
-      return durationMs && tickMs ? { type: 'settings', durationMs, tickMs } : null;
+      if (!durationMs && !tickMs) return null;
+      return { type: 'settings', ...(durationMs && { durationMs }), ...(tickMs && { tickMs }) };
     }
     case 'turn': {
       const direction = DIRECTIONS.find((name) => name === message.direction);

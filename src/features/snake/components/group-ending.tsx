@@ -23,7 +23,7 @@ export function GroupEnding({ outcome, isTimeUp, muted }: Props) {
     () =>
       outcome && {
         winner: outcome === 'won' ? 'user' : 'computer',
-        reason: isTimeUp ? 'time' : 'hitWall',
+        reason: isTimeUp ? 'time' : 'bitSelf',
       },
     [outcome, isTimeUp],
   );

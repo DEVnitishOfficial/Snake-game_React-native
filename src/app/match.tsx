@@ -162,9 +162,7 @@ const TITLES: Record<MatchResult['winner'], string> = {
 
 function describeEnd({ winner, reason }: MatchResult): string {
   if (reason === 'time') return "Time's up";
-  if (winner === 'draw') return 'Both snakes crashed';
-  const loser = winner === 'user' ? 'The computer' : 'You';
-  if (reason === 'hitWall') return `${loser} hit a wall`;
+  if (winner === 'draw') return 'Both snakes bit themselves';
   return winner === 'user' ? 'The computer bit itself' : 'You bit yourself';
 }
 

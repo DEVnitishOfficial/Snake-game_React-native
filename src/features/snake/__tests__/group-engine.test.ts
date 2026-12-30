@@ -4,7 +4,7 @@ import {
   MAX_AWAY_MS,
   MAX_GROUP_PLAYERS,
 } from '../constants';
-import { type Direction, DIRECTIONS, isOutside, stepFrom } from '../engine';
+import { type Direction, DIRECTIONS } from '../engine';
 import {
   createGroupGame,
   type GroupPlayer,
@@ -45,8 +45,6 @@ function run(state: GroupState, ticks: number): GroupState {
 
 const player = (state: GroupState, id: string) => state.players.find((p) => p.id === id)!;
 
-const atWall = { snake: [{ x: GRID_SIZE - 1, y: 3 }], direction: 'right' as Direction };
-
 /** Its next move, to the right, lands on its own body. */
 const aboutToBite = {
   snake: [
@@ -76,16 +74,9 @@ describe('setup', () => {
     expect(() => createGroupGame({ playerIds: ids(2), durationMs: 1, tickMs: 0 })).toThrow('tickMs');
   });
 
-  it('gives all eight a row of their own and the same distance to the wall', () => {
+  it('gives all eight a row of their own', () => {
     const { players } = playing(MAX_GROUP_PLAYERS);
     expect(new Set(players.map(({ snake }) => snake[0].y)).size).toBe(MAX_GROUP_PLAYERS);
-
-    const stepsToWall = players.map(({ snake, direction }) => {
-      let steps = 0;
-      for (let p = snake[0]; !isOutside(p); p = stepFrom(p, direction)) steps++;
-      return steps;
-    });
-    expect(new Set(stepsToWall).size).toBe(1);
   });
 
   it('puts out one food for every two snakes', () => {
@@ -111,6 +102,14 @@ describe('playing', () => {
     expect(player(after, 'p2').snake[0]).toEqual({ x: 15, y: 14 });
     expect(player(after, 'p3').snake[0]).toEqual({ x: 4, y: 13 });
     expect(after.remainingMs).toBe(before.remainingMs - 100);
+  });
+
+  it('lets every snake go through walls', () => {
+    // Once across the whole board brings each snake back to where it started.
+    const before = playing(8, { foods: Array(4).fill({ x: 10, y: 0 }) });
+    const { players, status } = run(before, GRID_SIZE);
+    expect(status).toBe('playing');
+    expect(players.map(({ snake }) => snake)).toEqual(before.players.map(({ snake }) => snake));
   });
 
   it('lets snakes overlap', () => {
@@ -176,17 +175,17 @@ describe('growing', () => {
 
 describe('going out', () => {
   it('says who went out and how, while the others play on', () => {
-    const { state, events } = tickGroup(playing(8, { players: { p6: atWall, p2: aboutToBite } }));
+    const { state, events } = tickGroup(playing(8, { players: { p6: aboutToBite, p2: aboutToBite } }));
     expect(events).toEqual([
       { type: 'out', playerId: 'p2', reason: 'bitSelf' },
-      { type: 'out', playerId: 'p6', reason: 'hitWall' },
+      { type: 'out', playerId: 'p6', reason: 'bitSelf' },
     ]);
     expect(state.status).toBe('playing');
     expect(groupWinners(state)).toEqual([]);
   });
 
   it('reports it once, and the snake no longer moves or turns', () => {
-    const out = run(playing(3, { players: { p1: atWall } }), 1);
+    const out = run(playing(3, { players: { p1: aboutToBite } }), 1);
     const { state, events } = tickGroup(out);
     expect(events).toEqual([]);
     expect(player(state, 'p1')).toBe(player(out, 'p1'));
@@ -210,19 +209,10 @@ describe('going out', () => {
 
 describe('losing connection', () => {
   const awayTicks = MAX_AWAY_MS / 100;
-  /** The others are away from the walls for good: a snake circling on the spot. */
-  const circle = (state: GroupState, ticks: number, circling: string[]) => {
-    const turns: Direction[] = ['down', 'left', 'up', 'right'];
-    for (let i = 0; i < ticks; i++) {
-      for (const id of circling) state = queueGroupTurn(state, id, turns[i % 4]);
-      state = tickGroup(state, first).state;
-    }
-    return state;
-  };
 
   it('holds the snake still, and it carries on after returning', () => {
     const away = setAway(playing(2), 'p2', true);
-    const waited = circle(away, awayTicks - 1, ['p1']);
+    const waited = run(away, awayTicks - 1);
     expect(player(waited, 'p2').snake).toEqual(player(away, 'p2').snake);
 
     const back = run(setAway(waited, 'p2', false), 1);
@@ -231,13 +221,13 @@ describe('losing connection', () => {
   });
 
   it('puts them out when the time is up', () => {
-    const state = circle(setAway(playing(2), 'p2', true), awayTicks, ['p1']);
+    const state = run(setAway(playing(2), 'p2', true), awayTicks);
     expect(player(state, 'p2').out).toEqual({ reason: 'left', tick: awayTicks });
     expect(groupWinners(state)).toEqual(['p1']);
   });
 
   it('adds up, so dropping out again and again gives no extra time', () => {
-    let state = circle(setAway(playing(2), 'p2', true), awayTicks - 1, ['p1']);
+    let state = run(setAway(playing(2), 'p2', true), awayTicks - 1);
     state = setAway(setAway(state, 'p2', false), 'p2', true);
     expect(player(run(state, 1), 'p2').out?.reason).toBe('left');
   });
@@ -245,7 +235,7 @@ describe('losing connection', () => {
 
 describe('winning', () => {
   it('goes to the last snake alive, whatever the scores', () => {
-    const state = run(playing(2, { players: { p1: { ...atWall, score: 50 } } }), 1);
+    const state = run(playing(2, { players: { p1: { ...aboutToBite, score: 50 } } }), 1);
     expect(state.status).toBe('over');
     expect(groupWinners(state)).toEqual(['p2']);
   });
@@ -258,13 +248,13 @@ describe('winning', () => {
 
   it('goes to the higher score when the last two go out together', () => {
     const together = (score: number) =>
-      run(playing(2, { players: { p1: { ...atWall, score }, p2: { ...aboutToBite, score: 2 } } }), 1);
+      run(playing(2, { players: { p1: { ...aboutToBite, score }, p2: { ...aboutToBite, score: 2 } } }), 1);
     expect(groupWinners(together(3))).toEqual(['p1']);
     expect(groupWinners(together(2))).toEqual(['p1', 'p2']);
   });
 
   it('on time, goes to the best score among those still in', () => {
-    const out = { out: { reason: 'hitWall' as const, tick: 0 }, score: 99 };
+    const out = { out: { reason: 'bitSelf' as const, tick: 0 }, score: 99 };
     const state = run(
       playing(4, {
         remainingMs: 50,
@@ -310,7 +300,7 @@ it('always ends with a winner and a valid board, over 200 random games', () => {
       const alive = state.players.filter(({ out }) => !out);
       expect(state.foods.length).toBeGreaterThanOrEqual(Math.ceil(alive.length / 2));
       for (const { snake } of alive) {
-        expect(snake.some(isOutside)).toBe(false);
+        expect(snake.every(({ x, y }) => x >= 0 && y >= 0 && x < GRID_SIZE && y < GRID_SIZE)).toBe(true);
         expect(new Set(snake.map(({ x, y }) => `${x},${y}`)).size).toBe(snake.length);
         expect(snake.length).toBeLessThanOrEqual(maxGroupSnakeLength(count));
       }

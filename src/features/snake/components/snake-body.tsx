@@ -77,8 +77,12 @@ const Face = memo(function Face({ hornColor }: { hornColor?: string }) {
 /** The direction from one cell to the next, in degrees: 0 = right, 90 = down. */
 function angleTo(from: Point | undefined, to: Point): number {
   if (!from) return 0;
-  if (from.x !== to.x) return to.x > from.x ? 0 : 180;
-  return to.y > from.y ? 90 : 270;
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  // Cells far apart are neighbors across the board's edge, so the way is reversed.
+  const isAcross = Math.abs(dx + dy) > 1;
+  if (dx !== 0) return dx > 0 !== isAcross ? 0 : 180;
+  return dy > 0 !== isAcross ? 90 : 270;
 }
 
 const mark = (style: ViewStyle): ViewStyle => ({ position: 'absolute', ...style });

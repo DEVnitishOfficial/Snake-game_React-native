@@ -30,26 +30,25 @@ describe('who went out', () => {
     );
 
   it('names one player and how', () => {
-    expect(news([['p2', 'hitWall']])).toEqual(['Ravi hit the wall']);
     expect(news([['p2', 'bitSelf']])).toEqual(['Ravi bit their own tail']);
     expect(news([['p2', 'left']])).toEqual(['Ravi left the game']);
   });
 
   it('speaks to the player it happened to', () => {
     expect(news([['p2', 'bitSelf']], 'p2')).toEqual(['You bit your own tail']);
-    expect(news([['p1', 'hitWall'], ['p2', 'hitWall']], 'p2')).toEqual([
-      'You and Asha hit the wall',
+    expect(news([['p1', 'bitSelf'], ['p2', 'bitSelf']], 'p2')).toEqual([
+      'You and Asha bit their own tails',
     ]);
   });
 
   it('puts players who went out in the same way on one short line', () => {
-    expect(news([['p1', 'bitSelf'], ['p3', 'hitWall'], ['p2', 'bitSelf']])).toEqual([
-      'Meera hit the wall',
+    expect(news([['p1', 'bitSelf'], ['p3', 'left'], ['p2', 'bitSelf']])).toEqual([
       'Asha and Ravi bit their own tails',
+      'Meera left the game',
     ]);
     const crowd = Array.from({ length: 5 }, (_, i) => ({ ...members[0], id: `c${i}`, name: `P${i}` }));
-    expect(news(crowd.map(({ id }) => [id, 'hitWall']), 'p9', crowd)).toEqual([
-      'P0, P1 and 3 others hit the wall',
+    expect(news(crowd.map(({ id }) => [id, 'bitSelf']), 'p9', crowd)).toEqual([
+      'P0, P1 and 3 others bit their own tails',
     ]);
   });
 
