@@ -21,7 +21,7 @@ export function useGroupControls({ send, subscribeEvents, myId, muted }: Options
   const lastTurn = useRef<{ direction: Direction; at: number } | null>(null);
   const sounds = useGameSounds({ muted });
   const playOut = useOutSound({ muted });
-  const [isAppActive, setIsAppActive] = useState(true);
+  const [isAppActive, setIsAppActive] = useState(AppState.currentState !== 'background');
 
   const turn = useCallback(
     (direction: Direction) => {

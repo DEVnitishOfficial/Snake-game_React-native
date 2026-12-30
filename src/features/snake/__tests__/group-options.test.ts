@@ -37,7 +37,7 @@ describe('who went out', () => {
   it('speaks to the player it happened to', () => {
     expect(news([['p2', 'bitSelf']], 'p2')).toEqual(['You bit your own tail']);
     expect(news([['p1', 'bitSelf'], ['p2', 'bitSelf']], 'p2')).toEqual([
-      'You and Asha bit their own tails',
+      'You and Asha bit your own tails',
     ]);
   });
 
